@@ -50,12 +50,12 @@ Ideas have an existence in and of themselves propagating from person to person, 
 
 ## Consequences of a World View
 
-What is in a culture? A tradition? A history? The unquestioned? The unquestionable? Unquestionable - Never shall it be spoken! Are the authors of history the powerful? In some sense, yes. But read between the lines and another story emerges. 
+What is in a culture? A tradition? A history? The unquestioned? The unquestionable? Unquestionable - Never shall it be spoken! Are the authors of history the powerful? In some sense, yes. But read between the lines and other stories emerge. These are are most precious stories. 
 
 
 ## The Culture in Utopia
 
-Trust. Patience. Kindness. Leading to understanding ...
+Trust. Patience. Kindness. Leading to understanding. Be a god in the pantheon and trust in both the wisdom and absurdity of the other gods around you.
 
 ## To be continued ...
 
