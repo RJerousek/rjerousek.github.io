@@ -391,3 +391,127 @@
     min-height: 500px;
   }
 }
+
+/* Follow the visitor's system appearance preference. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --dark-background: #15181d;
+    --dark-surface: #20252c;
+    --dark-text: #e4e8ed;
+    --dark-muted: #adb8c6;
+    --dark-border: #414b59;
+    --dark-link: #8dc9ff;
+    --dark-visited: #c7b3ff;
+  }
+
+  html,
+  body {
+    background-color: var(--dark-background);
+    color: var(--dark-text);
+  }
+
+  a,
+  .page__content a,
+  .archive a {
+    color: var(--dark-link);
+  }
+
+  a:visited,
+  .page__content a:visited,
+  .archive a:visited {
+    color: var(--dark-visited);
+  }
+
+  a:hover,
+  .page__content a:hover,
+  .archive a:hover {
+    color: #c2e4ff;
+  }
+
+  .masthead,
+  .greedy-nav,
+  .greedy-nav .hidden-links,
+  .page__footer,
+  .author__urls,
+  .search-content,
+  .pagination--pager,
+  .page__content blockquote,
+  .page__content table thead,
+  .page__content table tbody tr:nth-child(even) {
+    background-color: var(--dark-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+  }
+
+  .greedy-nav a,
+  .greedy-nav .hidden-links a,
+  .page__footer a,
+  .author__urls a,
+  .home-author-links a {
+    color: var(--dark-text);
+  }
+
+  .greedy-nav a:hover,
+  .greedy-nav .hidden-links a:hover,
+  .page__footer a:hover,
+  .author__urls a:hover,
+  .home-author-links a:hover {
+    color: var(--dark-link);
+  }
+
+  .greedy-nav .visible-links a::before,
+  .greedy-nav .navicon,
+  .greedy-nav .navicon::before,
+  .greedy-nav .navicon::after {
+    background-color: currentColor;
+  }
+
+  .greedy-nav__toggle,
+  .search__toggle,
+  .author__urls-wrapper button {
+    color: var(--dark-text);
+  }
+
+  .greedy-nav .hidden-links::after,
+  .author__urls::after {
+    border-bottom-color: var(--dark-surface);
+  }
+
+  .greedy-nav .hidden-links::before,
+  .author__urls::before {
+    border-bottom-color: var(--dark-border);
+  }
+
+  .page__meta,
+  .archive__item-excerpt,
+  .page__footer-copyright {
+    color: var(--dark-muted);
+  }
+
+  .page__content h2,
+  .page__content hr,
+  .page__content th,
+  .page__content td,
+  .archive__subtitle,
+  .author__avatar img {
+    border-color: var(--dark-border);
+  }
+
+  .page__content :not(pre) > code {
+    background-color: var(--dark-surface);
+    color: var(--dark-text);
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--dark-background);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+  }
+
+  :focus-visible {
+    outline-color: var(--dark-link);
+  }
+}
