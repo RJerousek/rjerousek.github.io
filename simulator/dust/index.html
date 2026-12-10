@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Dust · Poynting–Robertson Drag</title>
+<link rel="stylesheet" href="../simulators.css">
+<script defer src="simulation.js"></script>
+</head>
+<body>
+<main>
+<header>
+<nav aria-label="Simulators"><a href="../">All simulators</a></nav>
+<h1>Solar dust</h1>
+<p>See how Poynting–Robertson drag slowly draws orbiting dust toward the Sun.</p>
+</header>
+<div class="layout">
+<canvas id="view" role="img" aria-label="Top-down view of dust orbits around the Sun"></canvas>
+<aside aria-label="Simulation controls">
+<div class="actions"><button id="play">Play</button><button id="reset">Reset</button></div>
+<fieldset>
+<label for="beta">Radiation pressure ratio β <output id="beta-value" for="beta">0.20</output></label>
+<input id="beta" type="range" min="0.01" max="0.49" step="0.01" value="0.20">
+</fieldset>
+<fieldset>
+<label for="start">Starting radius <output id="start-value" for="start">2.5 AU</output></label>
+<input id="start" type="range" min="0.5" max="5" step="0.1" value="2.5">
+</fieldset>
+<fieldset>
+<label for="speed">Playback speed <output id="speed-value" for="speed">500 yr/s</output></label>
+<input id="speed" type="range" min="50" max="3000" step="50" value="500">
+</fieldset>
+<label><input id="drag" type="checkbox" checked> Poynting–Robertson drag</label>
+<dl>
+<dt>Elapsed time</dt><dd id="elapsed"></dd>
+<dt>Selected dust radius</dt><dd id="radius"></dd>
+<dt>Half-β dust radius</dt><dd id="comparison"></dd>
+<dt>Time to inner edge</dt><dd id="lifetime"></dd>
+</dl>
+<p id="status" role="status" hidden></p>
+</aside>
+</div>
+<details>
+<summary>How the model works</summary>
+<p>β is the ratio of radiation pressure to solar gravity. For otherwise similar grains, smaller grains generally have higher β. The teal ring uses the selected β and the amber ring uses half that value. Both start at the same distance. Changing β, starting radius, or the drag setting restarts the comparison.</p>
+<p>The model follows the orbit-averaged decay of nearly circular orbits. In astronomical units and years, radius squared decreases linearly as r²(t) = r²(0) − 4βGM☉t/c. Rings show orbital radii over time. The display stops each grain population at 0.05 AU. The model omits planets, collisions, and sublimation.</p>
+</details>
+</main>
+</body>
+</html>
