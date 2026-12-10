@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiral Density Waves in Saturn’s Rings</title>
+<style>
+:root {color-scheme:dark;background:#101315;color:#eee9dc;font:16px system-ui,sans-serif}
+* {box-sizing:border-box}
+main {width:min(1100px, 100% - 32px);margin:38px auto}
+h1 {font:clamp(2.5rem,7vw,4.5rem)/.99 Georgia,serif;letter-spacing:-.045em;margin:0 0 12px}
+p {color:#bfcbc7;line-height:1.55;margin:0}
+header {margin-bottom:24px}
+header nav {margin-bottom:14px;font-size:.85rem}
+header nav a {color:#f0c283}
+.layout {display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+figure,aside {margin:0;border:1px solid #344341;border-radius:12px;background:#191f20;overflow:hidden}
+canvas {width:100%;height:auto;display:block;background:#0b1113}
+figcaption {display:flex;justify-content:space-between;gap:12px;padding:12px 15px;font-size:.8rem;color:#c6cec9;flex-wrap:wrap}
+aside {padding:19px}
+fieldset {border:0;padding:0;margin:0 0 20px;min-width:0}
+legend {font-weight:650;margin-bottom:10px}
+.choice {display:block;padding:7px 0}
+input {accent-color:#f0c283}
+.slider {display:flex;justify-content:space-between;margin-bottom:4px;font-size:.9rem}
+input[type=range] {width:100%;margin:4px 0 18px}
+output {color:#f0c283;font-family:monospace}
+select {width:100%;margin:4px 0 18px;padding:7px;color:inherit;background:#273433;border:1px solid #576763;border-radius:6px;font:inherit}
+#viscosityHelp {font-size:.79rem;margin:-10px 0 14px}
+#corotation {margin-top:10px;font-size:.84rem;color:#bac9e8}
+button {font:inherit;border:1px solid #576763;border-radius:6px;padding:8px 13px;background:#273433;color:#fff;cursor:pointer}
+button:hover {background:#374846}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid #f0c283;outline-offset:3px}
+#resonance {margin-top:17px;font-size:.85rem;color:#95e5d0}
+details {margin-top:15px;border-top:1px solid #344341;padding-top:13px}
+details p {font-size:.81rem;margin-top:8px}
+@media(max-width:710px) {.layout{grid-template-columns:1fr} main{margin:22px auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav aria-label="Simulators"><a href="../">← All simulators</a></nav>
+<h1>Spiral density waves</h1>
+<p>See the full 360° of a Saturn ring as a moon or an oscillation inside the planet drives a rotating spiral.</p>
+</header>
+<div class="layout">
+<figure>
+<canvas id="view" width="960" height="960" role="img" aria-label="Top-down full-azimuth view of Saturn, the ring wave, and its driver"></canvas>
+<figcaption><span>Gold · density maxima</span><span>Dashed teal · resonance</span><span>Dashed blue · synchronous orbit</span><span>Dash-dot gray · corotation</span><span>White · moon or mode</span></figcaption>
+</figure>
+<aside>
+<fieldset>
+<legend>Wave driver</legend>
+<label class="choice"><input type="radio" name="driver" value="moon" checked> Orbiting moon</label>
+<label class="choice"><input type="radio" name="driver" value="mode"> Interior planetary mode</label>
+</fieldset>
+<label class="slider" for="arms">Signed azimuthal mode (m)</label>
+<select id="arms">
+  <optgroup label="Inner Lindblad resonance">
+    <option value="2">+2</option><option value="3" selected>+3</option><option value="4">+4</option><option value="5">+5</option><option value="6">+6</option>
+  </optgroup>
+  <optgroup label="Outer Lindblad resonance">
+    <option value="-1">−1</option><option value="-2">−2</option><option value="-3">−3</option><option value="-4">−4</option><option value="-5">−5</option><option value="-6">−6</option>
+  </optgroup>
+</select>
+<label class="slider" for="patternSpeed">Pattern speed <output id="patternSpeedValue" for="patternSpeed"></output></label>
+<input id="patternSpeed" type="range" min="0.75" max="1.70" value="0.96" step="0.01">
+<label class="slider" for="density">Surface mass density <output id="densityValue" for="density"></output></label>
+<input id="density" type="range" min="200" max="1000" step="50" value="500">
+<label class="slider" for="viscosity">Effective viscosity <output id="viscosityValue" for="viscosity"></output></label>
+<input id="viscosity" type="range" min="0" max="500" value="20" step="5" aria-describedby="viscosityHelp">
+<p id="viscosityHelp">Higher viscosity makes the wave fade faster.</p>
+<button id="play" type="button">Pause</button>
+<button id="reset" type="button">Reset phase</button>
+<p id="corotation"></p>
+<p id="resonance" role="status"></p>
+<details>
+<summary>About the model</summary>
+<p>The selected driver and the spiral share a pattern speed. A speed of 1× matches Saturn’s spin. A slower driver has corotation outside Saturn’s synchronous orbit, and a faster driver has corotation inside it. For a moon, corotation is its orbital radius. For a planetary mode, the oscillation stays inside Saturn and corotation marks where ring material would match its pattern speed. The moving white lobes in planetary mode mark positive peaks of its gravitational perturbation.</p>
+<p>Positive m selects an inner Lindblad resonance. Negative m selects an outer Lindblad resonance. The magnitude gives the number of arms. Changing drivers restores the usual sign for that driver, and either sign is available in both modes.</p>
+<p>The spiral phase is derived from the short-wavelength, cold-ring dispersion relation for a self-gravitating disk. The display limits each arm to one full wrap while preserving how its pitch changes with radius. The rendered wave fades at the edge of its display region. Brightness represents density contrast schematically. Viscous damping grows with the square of the radial wavenumber. The model accumulates damping over the wave’s travel time using the cold-ring group speed. To make the damping visible in this global view, the radial offsets used in that calculation are 240 times smaller than those shown.</p>
+</details>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+
+const TAU = 2 * Math.PI;
+const RING_MIN = 0.62;
+const RING_MAX = 1.32;
+const WAVE_WIDTH = 0.15;
+const COROTATION_MARGIN = 0.02;
+const STEPS = 768;
+const DISPLAY_WINDING_SCALE = 10000;
+const G = 6.67430e-11;
+const SATURN_SPIN = 1.64e-4;
+const SYNCHRONOUS_RADIUS_METERS = 112e6;
+const DAMPING_RADIAL_MAGNIFICATION = 240;
+
+function waveModel(driver, signedMode, density, patternSpeed, viscosity) {
+  // Radii and frequencies are in units of Saturn’s synchronous radius and spin.
+  const moon = driver === 'moon';
+  const inner = signedMode > 0;
+  const arms = Math.abs(signedMode);
+  const corotation = patternSpeed ** (-2 / 3);
+  const resonance = ((1 - 1 / signedMode) / patternSpeed) ** (2 / 3);
+  const phase = new Float64Array(STEPS + 1);
+  const dampingExponent = new Float64Array(STEPS + 1);
+  const edge = inner
+    ? Math.min(RING_MAX, resonance + WAVE_WIDTH, corotation - COROTATION_MARGIN)
+    : Math.max(RING_MIN, resonance - WAVE_WIDTH, corotation + COROTATION_MARGIN);
+  const dr = (edge - resonance) / STEPS;
+  const inRing = resonance >= RING_MIN && resonance <= RING_MAX;
+  const hasWave = inRing && (inner ? dr > 0 : dr < 0);
+
+  // The scaled cold-ring relation gives k proportional to [κ² − m²(Ω − Ωp)²] / Σ.
+  if (hasWave) {
+    // Use the local resonance slope to keep the displayed pitch comparable
+    // between branches while retaining the radial change in wavelength.
+    const resonanceSlope = 3 * Math.abs(signedMode - 1) * resonance ** (-4);
+    const physicalStep = dr / DAMPING_RADIAL_MAGNIFICATION;
+    const travelDistance = Math.abs(physicalStep) * SYNCHRONOUS_RADIUS_METERS;
+    for (let i = 1; i <= STEPS; i++) {
+      const orbitRate = (resonance + (i - 0.5) * dr) ** (-1.5);
+      const forcingRate = arms * (orbitRate - patternSpeed);
+      const dispersion = Math.max(0, orbitRate ** 2 - forcingRate ** 2);
+      phase[i] = phase[i - 1] + dr * DISPLAY_WINDING_SCALE * dispersion / resonanceSlope * 500 / density;
+
+      const localRadius = resonance + (i - 0.5) * physicalStep;
+      const epicyclicFrequency = SATURN_SPIN * localRadius ** (-1.5);
+      const intrinsicFrequency = arms * (epicyclicFrequency - SATURN_SPIN * patternSpeed);
+      const waveNumber = Math.max(0, epicyclicFrequency ** 2 - intrinsicFrequency ** 2)
+        / (2 * Math.PI * G * density);
+      const groupSpeed = Math.PI * G * density / epicyclicFrequency;
+      dampingExponent[i] = dampingExponent[i - 1]
+        + viscosity * waveNumber ** 2 * travelDistance / groupSpeed;
+    }
+
+    // Limit the displayed azimuthal winding while keeping the radial pitch profile.
+    const totalPhase = Math.abs(phase[STEPS]);
+    const oneTurnPhase = TAU * arms;
+    if (totalPhase > oneTurnPhase) {
+      const scale = oneTurnPhase / totalPhase;
+      for (let i = 1; i <= STEPS; i++) phase[i] *= scale;
+    }
+  }
+  return { moon, inner, arms, patternSpeed, corotation, resonance, edge, phase, dampingExponent, inRing, hasWave };
+}
+
+const view = document.querySelector('#view');
+const ctx = view.getContext('2d');
+const waveLayer = document.createElement('canvas');
+waveLayer.width = waveLayer.height = view.width;
+const waveCtx = waveLayer.getContext('2d');
+const CENTER = view.width / 2;
+const SCALE = CENTER / 1.73;
+const arms = document.querySelector('#arms');
+const density = document.querySelector('#density');
+const patternSpeed = document.querySelector('#patternSpeed');
+const viscosity = document.querySelector('#viscosity');
+const play = document.querySelector('#play');
+let model;
+let angle = 0;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last = null;
+
+function ring(context, radius, color, width, dash = []) {
+  context.beginPath();
+  context.arc(0, 0, radius * SCALE, 0, TAU);
+  context.strokeStyle = color;
+  context.lineWidth = width;
+  context.setLineDash(dash);
+  context.stroke();
+  context.setLineDash([]);
+}
+
+function makeWaveLayer() {
+  const image = waveCtx.createImageData(view.width, view.height);
+  for (let y = 0; y < view.height; y++) {
+    for (let x = 0; x < view.width; x++) {
+      const dx = (x - CENTER) / SCALE;
+      const dy = (CENTER - y) / SCALE;
+      const r = Math.hypot(dx, dy);
+      if (r < RING_MIN || r > RING_MAX) continue;
+      const distance = (r - model.resonance) / (model.edge - model.resonance);
+      let crest = 0;
+      if (model.hasWave && distance > 0 && distance < 1) {
+        const sample = distance * STEPS;
+        const i = Math.floor(sample);
+        const phase = model.phase[i] + (sample - i) * (model.phase[i + 1] - model.phase[i]);
+        const theta = Math.atan2(dy, dx);
+        const taper = Math.min(1, distance * 14, (1 - distance) * 24);
+        const exponent = model.dampingExponent[i]
+          + (sample - i) * (model.dampingExponent[i + 1] - model.dampingExponent[i]);
+        const attenuation = Math.exp(-exponent);
+        crest = Math.pow(0.5 + 0.5 * Math.cos(model.arms * theta + phase), 2.5) * taper * attenuation;
+      }
+      const bands = 3 * Math.sin(r * 197) + 2 * Math.cos(r * 502);
+      const p = 4 * (y * view.width + x);
+      image.data[p] = 39 + bands + 194 * crest;
+      image.data[p + 1] = 49 + bands + 128 * crest;
+      image.data[p + 2] = 47 + bands + 63 * crest;
+      image.data[p + 3] = 255;
+    }
+  }
+  waveCtx.putImageData(image, 0, 0);
+}
+
+function draw() {
+  ctx.fillStyle = '#0b1113';
+  ctx.fillRect(0, 0, view.width, view.height);
+  ctx.save();
+  ctx.translate(CENTER, CENTER);
+  ctx.save();
+  ctx.rotate(-angle);
+  ctx.drawImage(waveLayer, -CENTER, -CENTER);
+  ctx.restore();
+
+  if (model.inRing) ring(ctx, model.resonance, '#91e3cc', 1.4, [4, 6]);
+  ring(ctx, 1, '#99b7fe', 1.4, [10, 6]);
+  if (model.patternSpeed !== 1) ring(ctx, model.corotation, '#a1aea9', 1, [6, 4, 1, 4]);
+
+  const planet = ctx.createRadialGradient(-24, -29, 8, 0, 0, 0.54 * SCALE);
+  planet.addColorStop(0, '#f2d5a4');
+  planet.addColorStop(1, '#9b6e44');
+  ctx.fillStyle = planet;
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.54 * SCALE, 0, TAU);
+  ctx.fill();
+
+  if (model.moon) {
+    const x = Math.cos(angle) * SCALE * model.corotation;
+    const y = -Math.sin(angle) * SCALE * model.corotation;
+    ctx.beginPath();
+    ctx.arc(x, y, 5.5, 0, TAU);
+    ctx.fillStyle = '#f4f7f4';
+    ctx.fill();
+    ctx.font = '15px system-ui';
+    ctx.textAlign = x > 0 ? 'right' : 'left';
+    ctx.fillText('Moon', x + (x > 0 ? -10 : 10), y - 10);
+  } else {
+    ctx.fillStyle = '#fff3d5';
+    for (let arm = 0; arm < model.arms; arm++) {
+      const azimuth = angle + arm * TAU / model.arms;
+      ctx.beginPath();
+      ctx.ellipse(0.32 * SCALE * Math.cos(azimuth), -0.32 * SCALE * Math.sin(azimuth),
+                  12, 4, -azimuth, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  ctx.fillStyle = '#221b15';
+  ctx.font = '17px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('Saturn', 0, 6);
+  ctx.restore();
+}
+
+function configure() {
+  const driver = document.querySelector('input[name="driver"]:checked').value;
+  const viscosityCm2 = Number(viscosity.value);
+  model = waveModel(driver, Number(arms.value), Number(density.value), Number(patternSpeed.value),
+                    viscosityCm2 * 1e-4);
+  document.querySelector('#viscosityValue').value = viscosityCm2 + ' cm²/s';
+  document.querySelector('#densityValue').value = density.value + ' kg/m²';
+  document.querySelector('#patternSpeedValue').value = model.patternSpeed.toFixed(2) + '× Saturn’s spin';
+  const location = model.patternSpeed > 1 ? 'inside' : model.patternSpeed < 1 ? 'outside' : 'at';
+  const driverRadius = model.moon ? 'Moon orbit' : 'Mode corotation';
+  document.querySelector('#corotation').textContent = driverRadius + ': ' + location
+    + ' Saturn’s synchronous orbit (' + model.corotation.toFixed(3) + '× synchronous radius).';
+  const name = model.inner ? 'Inner Lindblad resonance' : 'Outer Lindblad resonance';
+  const direction = model.inner ? 'outward' : 'inward';
+  document.querySelector('#resonance').textContent = name + ': '
+    + model.resonance.toFixed(3) + '× synchronous radius. '
+    + (model.hasWave ? 'Wave propagates ' + direction + '.'
+       : 'No wave launched in the displayed ring.');
+  makeWaveLayer();
+  draw();
+}
+
+function tick(now) {
+  if (running && last !== null) {
+    angle = (angle + Math.min(now - last, 50) * 0.00065 * model.patternSpeed) % TAU;
+    draw();
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+
+play.textContent = running ? 'Pause' : 'Play';
+play.addEventListener('click', () => {
+  running = !running;
+  play.textContent = running ? 'Pause' : 'Play';
+});
+document.querySelector('#reset').addEventListener('click', () => {
+  angle = 0;
+  running = false;
+  play.textContent = 'Play';
+  draw();
+});
+for (const input of [arms, density, patternSpeed, viscosity]) input.addEventListener('input', configure);
+for (const driver of document.querySelectorAll('input[name="driver"]')) {
+  driver.addEventListener('change', () => {
+    const magnitude = Math.max(2, Math.abs(Number(arms.value)));
+    arms.value = String(driver.value === 'moon' ? magnitude : -magnitude);
+    configure();
+  });
+}
+configure();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
