@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saturn’s Ring Wakes</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui,sans-serif; color:#eee9dc; background:#101315; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { width:min(1160px,100% - 40px); margin:48px auto; }
+  header nav { margin-bottom:18px; font-size:.85rem; }
+  header nav a { color:#e6bf80; }
+  header { border-bottom:1px solid #363b3b; padding-bottom:28px; margin-bottom:26px; }
+  h1 { font:clamp(2.7rem,7vw,5.2rem)/1 Georgia,serif; margin:0 0 12px; font-weight:400; letter-spacing:-.055em; }
+  p { color:#bcbcb4; line-height:1.55; margin:0; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 285px; gap:24px; align-items:start; }
+  section,aside { min-width:0; }
+  .view,aside { border:1px solid #363b3b; border-radius:12px; background:#191d1e; overflow:hidden; }
+  .metrics { display:flex; justify-content:space-between; gap:10px; padding:15px 19px; font: .83rem ui-monospace,monospace; color:#d3b886; flex-wrap:wrap; }
+  canvas { width:100%; height:auto; display:block; background:#0a1012; }
+  .caption { display:flex; justify-content:space-between; gap:12px; padding:12px 19px; font-size:.79rem; }
+  aside { padding:20px; }
+  h2 { font-size:1rem; margin:0 0 21px; }
+  label { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:.87rem; }
+  output { color:#e6bf80; white-space:nowrap; font: .8rem ui-monospace,monospace; }
+  input[type=range] { margin:8px 0 20px; width:100%; accent-color:#e6bf80; }
+  .buttons { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  button { font:600 .87rem system-ui,sans-serif; border:1px solid #565953; border-radius:6px; padding:10px 7px; color:inherit; background:#252a29; cursor:pointer; }
+  button:hover { filter:brightness(1.16); }
+  button.primary { background:#e6bf80; color:#201b13; border-color:#e6bf80; }
+  button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid #eed39c; outline-offset:3px; }
+  #status { margin-top:14px; min-height:2.7em; font-size:.79rem; }
+  details { margin-top:22px; border-top:1px solid #363b3b; padding-top:14px; }
+  summary { cursor:pointer; font-size:.86rem; }
+  details p { margin-top:10px; font-size:.79rem; }
+  @media(max-width:740px) { main { width:calc(100% - 24px); margin:25px auto; } .layout { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <nav aria-label="Simulators"><a href="../">← All simulators</a></nav>
+    <h1>Saturn’s Ring Wakes</h1>
+    <p>Watch self-gravity gather particles into overdensities as orbital shear stretches them into wakes.</p>
+  </header>
+  <div class="layout">
+    <section class="view" aria-label="Ring patch">
+      <div class="metrics"><span id="orbits">Orbit 0.00</span><span id="q">Q 0.00</span><span>288 particles</span></div>
+      <canvas id="patch" width="880" height="660" role="img" aria-label="Top-down view of a simulated Saturn ring patch"></canvas>
+      <p class="caption"><span>Radial direction →</span><span>Azimuthal direction ↑</span><span>240 × 180 m</span></p>
+    </section>
+    <aside>
+      <h2>Simulation controls</h2>
+      <label for="density">Surface mass density <output id="densityValue"></output></label>
+      <input id="density" type="range" min="0" max="950" step="10" value="750">
+      <label for="frequency">Epicyclic frequency <output id="frequencyValue"></output></label>
+      <input id="frequency" type="range" min="0.9" max="2.0" step="0.05" value="1.4">
+      <label for="speed">Playback speed <output id="speedValue"></output></label>
+      <input id="speed" type="range" min="0.5" max="3" step="0.5" value="1">
+      <div class="buttons">
+        <button class="primary" id="toggle">Run</button>
+        <button id="reset">Reset</button>
+      </div>
+      <p id="status" role="status">Ready for a six-orbit run.</p>
+      <details>
+        <summary>About the model</summary>
+        <p>A co-rotating sliding box uses shearing-periodic radial boundaries and periodic azimuthal boundaries. The model assumes Keplerian shear, so the epicyclic and orbital frequencies are equal.</p>
+        <p>Equal-mass particles interact through softened gravity and dissipative contacts in two dimensions. The displayed Toomre Q is an estimate from the current radial velocity dispersion. Try zero surface density as a control to disable self-gravity.</p>
+        <p>This reduced-particle model illustrates wake formation qualitatively. Colors show local crowding, and the dots are enlarged for visibility.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+<script>
+'use strict';
+
+const COUNT = 288;
+const WIDTH = 1;
+const HEIGHT = 0.75;
+const PATCH_METERS = 240;
+const SHEAR = 1.5;
+const G = 6.67430e-11;
+const SOFTENING = 0.014;
+const CONTACT = 0.028;
+const STEP = 2 * Math.PI / 320;
+const STEPS_PER_ORBIT = 320;
+
+function wrap(value, period) {
+  return value - period * Math.floor(value / period + 0.5);
+}
+
+class SlidingBox {
+  constructor(density, frequency) {
+    this.density = density;
+    this.frequency = frequency;
+    this.stepCount = 0;
+    this.x = new Float64Array(COUNT);
+    this.y = new Float64Array(COUNT);
+    this.u = new Float64Array(COUNT);
+    this.v = new Float64Array(COUNT);
+    this.ax = new Float64Array(COUNT);
+    this.ay = new Float64Array(COUNT);
+    this.neighbors = new Uint16Array(COUNT);
+    this.gravity = G * density * WIDTH * HEIGHT / (COUNT * PATCH_METERS * frequency ** 2);
+    let seed = 4700;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const dispersion = 0.00066 / (frequency * PATCH_METERS);
+    for (let i = 0; i < COUNT; i++) {
+      this.x[i] = (random() - 0.5) * WIDTH;
+      this.y[i] = (random() - 0.5) * HEIGHT;
+      this.u[i] = (random() + random() + random() + random() - 2) * Math.sqrt(3) * dispersion;
+      this.v[i] = (random() + random() + random() + random() - 2) * Math.sqrt(3) * dispersion / 2;
+    }
+    this.accelerate();
+  }
+
+  accelerate() {
+    const { x, y, u, v, ax, ay, neighbors, gravity } = this;
+    const slide = wrap(SHEAR * this.stepCount * STEP * WIDTH, HEIGHT);
+    ax.fill(0);
+    ay.fill(0);
+    neighbors.fill(0);
+
+    for (let i = 0; i < COUNT - 1; i++) {
+      for (let j = i + 1; j < COUNT; j++) {
+        const rawX = x[j] - x[i];
+        const image = Math.floor(rawX / WIDTH + 0.5);
+        const dx = rawX - image * WIDTH;
+        const dy = wrap(y[j] - y[i] + image * slide, HEIGHT);
+        const distanceSquared = dx * dx + dy * dy;
+        const softened = distanceSquared + SOFTENING ** 2;
+        let coefficient = gravity / (softened * Math.sqrt(softened));
+        if (distanceSquared < 0.055 ** 2) {
+          neighbors[i]++;
+          neighbors[j]++;
+        }
+        if (distanceSquared < CONTACT ** 2 && distanceSquared > 0) {
+          const distance = Math.sqrt(distanceSquared);
+          const approach = ((u[j] - u[i]) * dx + (v[j] - v[i] - SHEAR * dx) * dy) / distance;
+          coefficient -= (60 * (CONTACT - distance) + 3.5 * Math.max(0, -approach)) / distance;
+        }
+        const fx = coefficient * dx;
+        const fy = coefficient * dy;
+        ax[i] += fx;
+        ax[j] -= fx;
+        ay[i] += fy;
+        ay[j] -= fy;
+      }
+    }
+  }
+
+  advance() {
+    const { x, y, u, v, ax, ay } = this;
+    const sin = Math.sin(STEP);
+    const cos = Math.cos(STEP);
+    const versin = 1 - cos;
+    const halfStep = STEP / 2;
+    this.stepCount++;
+    const slide = wrap(SHEAR * this.stepCount * STEP * WIDTH, HEIGHT);
+    for (let i = 0; i < COUNT; i++) {
+      const radial = u[i] + ax[i] * halfStep;
+      const azimuthal = v[i] + ay[i] * halfStep;
+      // Exact gravity-free epicycle, including the background shear drift.
+      const integralX = x[i] * STEP + versin * radial + 2 * (STEP - sin) * azimuthal;
+      const nextX = x[i] + sin * radial + 2 * versin * azimuthal;
+      const crossings = Math.floor(nextX / WIDTH + 0.5);
+      x[i] = nextX - crossings * WIDTH;
+      y[i] = wrap(y[i] + sin * azimuthal - 0.5 * versin * radial
+                  - SHEAR * integralX + crossings * slide, HEIGHT);
+      u[i] = cos * radial + 2 * sin * azimuthal;
+      v[i] = cos * azimuthal - 0.5 * sin * radial;
+    }
+    this.accelerate();
+    for (let i = 0; i < COUNT; i++) {
+      u[i] += ax[i] * halfStep;
+      v[i] += ay[i] * halfStep;
+    }
+  }
+
+  toomreQ() {
+    if (this.density === 0) return Infinity;
+    const mean = this.u.reduce((sum, value) => sum + value, 0) / COUNT;
+    const variance = this.u.reduce((sum, value) => sum + (value - mean) ** 2, 0) / COUNT;
+    const radialDispersion = Math.sqrt(variance) * PATCH_METERS * this.frequency;
+    return radialDispersion * this.frequency / (Math.PI * G * this.density);
+  }
+}
+
+const byId = id => document.getElementById(id);
+const canvas = byId('patch');
+const context = canvas.getContext('2d', { alpha: false });
+const densityInput = byId('density');
+const frequencyInput = byId('frequency');
+const speedInput = byId('speed');
+const toggle = byId('toggle');
+const status = byId('status');
+const orbitLabel = byId('orbits');
+const qLabel = byId('q');
+const palette = ['#607b80', '#7d999a', '#9aab9e', '#c0ba9b', '#d9c69a', '#efd19b', '#ffe6b9'];
+const cloud = document.createElement('canvas');
+cloud.width = cloud.height = 48;
+const cloudContext = cloud.getContext('2d');
+const glow = cloudContext.createRadialGradient(24, 24, 1, 24, 24, 24);
+glow.addColorStop(0, 'rgba(224, 181, 105, .27)');
+glow.addColorStop(1, 'rgba(224, 181, 105, 0)');
+cloudContext.fillStyle = glow;
+cloudContext.fillRect(0, 0, 48, 48);
+
+let box;
+let running = false;
+let endStep = 6 * STEPS_PER_ORBIT;
+let lastTime = 0;
+let credit = 0;
+
+function render() {
+  const { width, height } = canvas;
+  const radius = width * 0.03;
+  context.fillStyle = '#0a1012';
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = '#1b2a2d';
+  context.lineWidth = 1;
+  context.beginPath();
+  for (let i = 1; i < 8; i++) {
+    context.moveTo(i * width / 8, 0);
+    context.lineTo(i * width / 8, height);
+  }
+  for (let i = 1; i < 6; i++) {
+    context.moveTo(0, i * height / 6);
+    context.lineTo(width, i * height / 6);
+  }
+  context.stroke();
+
+  for (let i = 0; i < COUNT; i++) {
+    const x = (box.x[i] / WIDTH + 0.5) * width;
+    const y = (0.5 - box.y[i] / HEIGHT) * height;
+    context.globalAlpha = Math.min(0.75, 0.14 + 0.08 * box.neighbors[i]);
+    context.drawImage(cloud, x - radius, y - radius, radius * 2, radius * 2);
+  }
+  context.globalAlpha = 1;
+  for (let i = 0; i < COUNT; i++) {
+    const x = (box.x[i] / WIDTH + 0.5) * width;
+    const y = (0.5 - box.y[i] / HEIGHT) * height;
+    context.fillStyle = palette[Math.min(box.neighbors[i], palette.length - 1)];
+    context.beginPath();
+    context.arc(x, y, 2.65, 0, Math.PI * 2);
+    context.fill();
+  }
+  orbitLabel.textContent = 'Orbit ' + (box.stepCount / STEPS_PER_ORBIT).toFixed(2);
+  const q = box.toomreQ();
+  qLabel.textContent = Number.isFinite(q) ? 'Q ' + q.toFixed(2) : 'Q ∞';
+}
+
+function reset() {
+  running = false;
+  endStep = 6 * STEPS_PER_ORBIT;
+  credit = 0;
+  box = new SlidingBox(Number(densityInput.value), Number(frequencyInput.value) * 1e-4);
+  byId('densityValue').textContent = densityInput.value + ' kg/m²';
+  byId('frequencyValue').textContent = Number(frequencyInput.value).toFixed(2) + ' × 10⁻⁴ s⁻¹';
+  toggle.textContent = 'Run';
+  status.textContent = 'Ready for a six-orbit run.';
+  render();
+}
+
+function frame(now) {
+  if (running) {
+    credit = Math.min(28, credit + Math.min(50, now - lastTime) * 0.085 * Number(speedInput.value));
+    const deadline = performance.now() + 8;
+    while (credit >= 1 && box.stepCount < endStep && performance.now() < deadline) {
+      box.advance();
+      credit--;
+    }
+    render();
+    if (box.stepCount >= endStep) {
+      running = false;
+      toggle.textContent = 'Continue';
+      status.textContent = (endStep / STEPS_PER_ORBIT) + ' orbits complete.';
+    }
+  }
+  lastTime = now;
+  requestAnimationFrame(frame);
+}
+
+toggle.addEventListener('click', () => {
+  running = !running;
+  if (running && box.stepCount >= endStep) endStep += 6 * STEPS_PER_ORBIT;
+  toggle.textContent = running ? 'Pause' : 'Resume';
+  status.textContent = running ? 'Running to orbit ' + endStep / STEPS_PER_ORBIT + '.' : 'Paused.';
+});
+byId('reset').addEventListener('click', reset);
+for (const input of [densityInput, frequencyInput]) input.addEventListener('input', reset);
+function showSpeed() {
+  byId('speedValue').textContent = Number(speedInput.value) + '×';
+}
+speedInput.addEventListener('input', showSpeed);
+showSpeed();
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
