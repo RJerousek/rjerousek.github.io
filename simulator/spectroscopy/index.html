@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore how a prism disperses light and how Doppler shifts move a gas's absorption lines.">
+<title>Prism Spectroscopy Lab</title>
+<link rel="stylesheet" href="../simulators.css">
+<link rel="stylesheet" href="lab.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<main>
+<nav aria-label="Simulators"><a href="../">All simulators</a></nav>
+<header>
+<h1>Prism Spectroscopy Lab</h1>
+<p>Pass white light through a gas and a prism. Change the observed frequency to see the gas’s absorption lines move.</p>
+</header>
+<div class="bench">
+<section class="instrument" aria-label="Optical bench and measured spectrum">
+<canvas id="optics" width="1000" height="260" role="img" aria-label="White light passes through gas into a prism, then fans out from red to violet."></canvas>
+<div class="stages" aria-hidden="true"><span>White light</span><span>Gas cell</span><span>Prism</span><span>Dispersed light</span></div>
+<h2>Detected spectrum</h2>
+<canvas id="spectrum" width="1000" height="64" role="img" aria-label="Visible light spectrum with dark absorption lines."></canvas>
+<canvas id="plot" width="1000" height="145" role="img" aria-label="Transmission graph with absorption dips and optional rest markers."></canvas>
+<div class="axis" aria-hidden="true"><span>380</span><span style="--tick:18.92%">450</span><span style="--tick:45.95%">550</span><span style="--tick:72.97%">650</span><span>750 nm</span></div>
+</section>
+<section class="controls" aria-label="Simulation controls">
+<label for="gas">Absorbing gas</label>
+<select id="gas"><option value="hydrogen">Hydrogen · Balmer series</option><option value="sodium">Sodium · D doublet</option><option value="none">No gas</option></select>
+<div class="frequency"><label for="shift">Frequency change</label><output id="shift-value" for="shift"></output></div>
+<input type="range" id="shift" min="-15" max="15" value="0" step="0.1">
+<div class="scale"><span>Lower · redshift</span><span>Higher · blueshift</span></div>
+<label class="checkbox"><input type="checkbox" id="reference" checked> Show rest-wavelength markers</label>
+<button type="button" id="reset">Reset frequency</button>
+<p id="velocity"></p>
+</section>
+</div>
+<section class="readout">
+<h2>Absorption lines</h2>
+<p>Each gas absorbs at characteristic wavelengths. Changing the frequency moves the entire line pattern. The prism spreads the light by wavelength.</p>
+<table>
+<thead><tr><th scope="col">Line</th><th scope="col">Rest wavelength</th><th scope="col">Observed wavelength</th><th scope="col">Observed frequency</th></tr></thead>
+<tbody id="lines"></tbody>
+</table>
+</section>
+</main>
+</body>
+</html>

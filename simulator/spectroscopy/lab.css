@@ -1,0 +1,22 @@
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:16px}
+.instrument,.controls,.readout{background:#101a2a;border:1px solid var(--line);border-radius:20px;padding:clamp(15px,2.6vw,30px)}
+.instrument canvas{height:auto;border-radius:6px;background:#08101c}
+.instrument #optics{aspect-ratio:1000/260}
+.instrument #spectrum{height:54px}
+.instrument #plot{height:110px;margin-top:8px}
+.instrument h2,.readout h2{font-size:1.2rem;margin:22px 0 10px}
+.stages,.axis,.scale,.frequency{display:flex;justify-content:space-between;gap:8px}
+.stages,.axis,.scale{color:var(--muted);font-size:.84rem;margin-top:7px}
+.controls select{margin:6px 0 22px}
+.controls input[type=range]{margin:12px 0 0}
+.controls .checkbox{display:flex;align-items:center;margin:20px 0}
+.controls button{width:100%}
+.controls p{font-size:.9rem;margin-top:14px}
+.readout{margin-top:16px}
+.readout h2{margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 5px;border-top:1px solid var(--line)}
+@media(max-width:820px){.bench{grid-template-columns:1fr}.instrument #plot{height:85px}}
+@media(max-width:450px){th,td,.stages,.axis,.scale{font-size:.78rem}}
+.axis{position:relative}
+.axis span[style]{position:absolute;left:var(--tick);transform:translateX(-50%)}
