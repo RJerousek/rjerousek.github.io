@@ -47,6 +47,7 @@ summary{cursor:pointer;font-weight:650}details p{max-width:90ch;margin:12px 0 0}
 <aside aria-label="Simulation controls">
 <div class="actions"><button id="play">Pause</button><button id="reset">Reset</button></div>
 <label>Field of view<select id="zoom">
+<option value="110000">Uranus rings only</option>
 <option value="150000">Rings and inner moons</option>
 <option value="700000">All regular moons</option>
 <option value="10000000">Inner irregular moons</option>
@@ -219,6 +220,19 @@ function draw() {
     ctx.strokeStyle=color;ctx.globalAlpha=name==="ε"?.32:.14;ctx.lineWidth=Math.max(1,Math.min(8,width*scale));ctx.stroke();
   }
   ctx.globalAlpha=1;
+  if(get("labels").checked&&extent<=180000){
+    rings.forEach(([name,r,,color],i)=>{
+      const angle=-Math.PI/2+i*2*Math.PI/rings.length;
+      const ax=w/2+r*scale*Math.cos(angle),ay=h/2-r*scale*Math.sin(angle);
+      const lx=w/2+(r*scale+10)*Math.cos(angle),ly=h/2-(r*scale+10)*Math.sin(angle);
+      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(lx,ly);ctx.strokeStyle=color;ctx.globalAlpha=.85;ctx.lineWidth=1;ctx.stroke();
+      ctx.font="11px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#050913";ctx.fillStyle=color;
+      ctx.textAlign=Math.cos(angle)<-.25?"right":"left";ctx.textBaseline="middle";
+      const tx=lx+(ctx.textAlign==="left"?3:-3);
+      ctx.strokeText(name+" ring",tx,ly);ctx.fillText(name+" ring",tx,ly);
+    });
+    ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.globalAlpha=1;
+  }
   if(get("trails").checked){
     trails.forEach((path,i)=>{ctx.beginPath();path.forEach(([x,y],j)=>{const p=project(x,y);if(j===0)ctx.moveTo(...p);else ctx.lineTo(...p);});ctx.strokeStyle=bodies[i+1].color;ctx.globalAlpha=i<5?.36:.2;ctx.lineWidth=1;ctx.stroke();});ctx.globalAlpha=1;
   }
