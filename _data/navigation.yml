@@ -14,5 +14,8 @@ main:
   - title: "cv"
     url: /cv/
 
+  - title: "recycling"
+    url: /recycling/
+
   - title: "manifesto"
     url: /manifesto/
