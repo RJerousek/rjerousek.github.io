@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive N-body model of Uranus, its 29 recognized moons, and massless particles in all 13 named rings.">
+<title>Uranus System N-body Simulator</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;color:#eef4ff;background:#080e1a;--muted:#a9bad0;--line:#283850;--accent:#92ecdb}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c304c,transparent 60%)}
+main{max-width:1440px;margin:auto;padding:clamp(20px,4vw,60px)}
+header{margin-bottom:26px}
+h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.06em;line-height:1.04;margin:0 0 12px}
+p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 20px 65px #0005}
+canvas{display:block;width:100%;height:clamp(460px,66vh,780px);background:radial-gradient(ellipse at center,#15243c,#060b15 76%)}
+aside{padding:22px;background:#101a2a;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,select{font:inherit;font-size:.9rem;color:inherit;background:#19283d;border:1px solid #41536f;border-radius:10px;padding:10px 12px;min-height:44px}
+button{cursor:pointer;font-weight:650}
+button:hover,select:hover{border-color:var(--accent)}
+#play{background:var(--accent);color:#0a2928;border-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+label{font-size:.9rem;color:#d7e3f3}
+select{display:block;width:100%;margin-top:7px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#cfe1f7 50%),linear-gradient(135deg,#cfe1f7 50%,transparent 50%);background-position:calc(100% - 15px) 53%,calc(100% - 10px) 53%;background-size:5px 5px;background-repeat:no-repeat}
+input{accent-color:var(--accent)}
+input[type=range]{width:100%;margin:-8px 0 0}
+input[type=checkbox]{margin:0 8px 0 0}
+output{font-variant-numeric:tabular-nums;color:var(--accent)}
+dl{margin:2px 0 0;padding-top:12px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:8px;font-size:.84rem}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:650}details p{max-width:90ch;margin:12px 0 0}details a{color:var(--accent)}
+#status{color:#ffd1a2}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:.8rem;color:var(--muted)}
+.key{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--key)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}canvas{height:clamp(330px,65vw,520px)}}
+</style>
+</head>
+<body>
+<main>
+<header><p style="margin-bottom:12px"><a href="../" style="color:#92ecdb">All simulators</a></p><h1>Uranus System N-body Simulator</h1>
+<p>Explore Uranus, its 29 recognized moons, and massless test particles in every named ring.</p></header>
+<div class="layout">
+<canvas id="view" role="img" aria-label="Plan view of Uranus, its moons, and ring test particles"></canvas>
+<aside aria-label="Simulation controls">
+<div class="actions"><button id="play">Pause</button><button id="reset">Reset</button></div>
+<label>Field of view<select id="zoom">
+<option value="150000">Rings and inner moons</option>
+<option value="700000">All regular moons</option>
+<option value="10000000">Inner irregular moons</option>
+<option value="32000000">All 29 moons</option>
+</select></label>
+<label for="speed">Simulation speed <output id="speedValue">0.03</output> days/s</label>
+<input id="speed" type="range" min="0.005" max="0.1" value="0.03" step="0.005">
+<label><input id="trails" type="checkbox" checked> Moon trails</label>
+<label><input id="labels" type="checkbox" checked> Labels</label>
+<dl><dt>Elapsed time</dt><dd id="elapsed">0.00 days</dd><dt>Moons</dt><dd>29</dd><dt>Ring tracers</dt><dd>130 (10 × 13 rings)</dd><dt>Step size</dt><dd>120 s</dd><dt>Massive-body energy error</dt><dd id="error">0</dd></dl>
+<div class="legend" aria-label="Body legend"><span><i class="key" style="--key:#7bd8df"></i>Uranus</span><span><i class="key" style="--key:#e8c985"></i>Major moons</span><span><i class="key" style="--key:#a5b9d5"></i>Small moons</span><span><i class="key" style="--key:#92ecdb"></i>Ring particles</span></div>
+<p id="status" role="status" hidden></p>
+</aside>
+</div>
+<details><summary>Model, data, and limitations</summary>
+<p>This is a planar, planet-centered teaching model. Uranus and all 29 recognized moons are massive bodies that attract one another. The 130 ring particles are massless tracers: each feels gravity from Uranus and the moons, but does not pull on them or on other particles. There are ten seeded particles in each of the 13 named rings (ζ, 6, 5, 4, α, β, η, γ, δ, λ, ε, ν, μ). Broad dusty rings are represented by their approximate radial zones; narrow-ring particle widths are enlarged slightly so they remain visible.</p>
+<p>Orbital distances and eccentricities use JPL satellite mean elements (inner and major moons) and the JPL Uranian ephemeris data for irregular moons. The five major-moon masses use JPL gravitational parameters; Cordelia, Ophelia, and Cressida use recent ring-dynamics estimates. Published masses are unavailable for many small moons, so their displayed masses are model estimates based on published sizes and an assumed bulk density near 0.9 g/cm³. S/2025 U1 uses its preliminary 5 km radius and the same assumed density. These estimates are uncertain and are identified in each moon's tooltip. Ring particles are tracers, not a mass model of the rings.</p>
+<p>Starting orbital phases are seeded for repeatable, readable views rather than treated as a simultaneous precision ephemeris. The model uses Newtonian point-mass gravity and a leapfrog integrator; it omits Uranus's oblateness, solar perturbations, collisions, and out-of-plane inclination. It is intended to illustrate short-term interactions, not predict long-term stability.</p>
+<p>Sources: <a href="https://science.nasa.gov/uranus/moons/">NASA moon inventory</a>, <a href="https://ssd.jpl.nasa.gov/sats/elem/">JPL mean elements</a>, <a href="https://ssd.jpl.nasa.gov/sats/phys_par/sep.html">JPL satellite physical parameters</a>, <a href="https://arxiv.org/abs/2608.16078">updated inner-moon mass estimates</a>, and <a href="https://pds-rings.seti.org/uranus/uranus_tables.html">PDS Uranus ring statistics</a>.</p>
+</details>
+</main>
+<script>
+"use strict";
+// Units: km, kg, s. Ring particles are massless and do not contribute to forces or energy.
+const G = 6.67430e-20; // km^3 kg^-1 s^-2
+const URANUS_GM = 5793951.3; // km^3 s^-2 (JPL)
+const URANUS_MASS = URANUS_GM / G;
+const URANUS_RADIUS = 25559;
+const STEP = 120;
+const SOFTENING_SQUARED = 1;
+const DAY = 86400;
+const moonData = [
+  // name, a (km), e, mass (kg), periapsis degrees, mean anomaly degrees, direction, mass source
+  ["Miranda",129846,.001,4.3/G,73.0,154.8,1,"JPL GM"],
+  ["Ariel",190929,.001,83.5/G,193.5,9.6,1,"JPL GM"],
+  ["Umbriel",265986,.004,85.1/G,253.0,183.4,1,"JPL GM"],
+  ["Titania",436298,.002,226.9/G,68.1,184.0,1,"JPL GM"],
+  ["Oberon",583511,.002,205.3/G,143.6,132.2,1,"JPL GM"],
+  ["Cordelia",49755,.00026,6.08e16,287.4,0.0,1,"ring-dynamics estimate"],
+  ["Ophelia",53765,.011,3.57e16,213.4,19.3,1,"ring-dynamics estimate"],
+  ["Bianca",59170,.006,6.38e16,109.1,328.0,1,"estimated"],
+  ["Cressida",61770,.004,1.839e17,.5,87.9,1,"ring-dynamics estimate"],
+  ["Desdemona",62663,.007,1.237e17,230.0,137.0,1,"estimated"],
+  ["Juliet",64362,.006,3.871e17,319.8,274.9,1,"estimated"],
+  ["Portia",66101,.004,1.1671e18,310.1,31.6,1,"estimated"],
+  ["Rosalind",69930,.003,1.759e17,287.7,231.8,1,"estimated"],
+  ["Belinda",75258,.002,2.471e17,226.4,58.6,1,"estimated"],
+  ["Puck",86007,.009,2.0035e18,264.1,337.0,1,"estimated"],
+  ["Perdita",76418,.005,9.8547e15,168.0,296.9,1,"estimated"],
+  ["Cupid",74396,.007,2.95297e15,3.3,168.0,1,"estimated"],
+  ["Mab",97737,.006,7.9865e15,250.8,318.6,1,"estimated"],
+  ["S/2025 U1",57844,.039,4.71e14,275.6,313.9,1,"estimated from preliminary radius"],
+  ["Caliban",7167000,.200,1.95e17,349.7,241.2,-1,"estimated from size"],
+  ["Sycorax",12193200,.520,1.77e18,25.4,332.1,-1,"estimated from size"],
+  ["Prospero",16221000,.441,3.35e16,180.4,197.6,-1,"estimated from size"],
+  ["Setebos",17519800,.579,5.79e16,356.1,148.0,-1,"estimated from size"],
+  ["Stephano",7951400,.235,1.72e16,17.1,164.4,-1,"estimated from size"],
+  ["Trinculo",8502600,.220,3.05e15,162.2,55.6,-1,"estimated from size"],
+  ["Francisco",4275700,.144,5.58e15,137.6,288.4,-1,"estimated from size"],
+  ["Margaret",14425000,.642,4.19e15,115.9,90.7,1,"estimated from size"],
+  ["Ferdinand",20421400,.395,4.19e15,172.3,166.9,-1,"estimated from size"],
+  ["S/2023 U1",7976600,.250,1.80e14,101.8,158.7,-1,"estimated from size"]
+];
+const rings = [
+  // name, central radius (km), radial width (km), display color
+  ["ζ",38800,1600,"#a9c5d7"], ["6",41837,1.5,"#b8cadb"], ["5",42234,2,"#c8d7e8"],
+  ["4",42571,2,"#b8cadb"], ["α",44718,7,"#e5c48b"], ["β",45661,8,"#d8b982"],
+  ["η",47176,1.6,"#b8d9dd"], ["γ",47627,3,"#eed39d"], ["δ",48300,5,"#d7bf91"],
+  ["λ",50024,2,"#d5cda5"], ["ε",51149,58,"#f0d29a"], ["ν",67300,3800,"#b895c7"],
+  ["μ",97700,17000,"#8faed4"]
+];
+const colors = {Uranus:"#7bd8df", major:"#e8c985", small:"#a5b9d5", ring:"#92ecdb"};
+let bodies, particles, trails, ticks, timeBank, lastTime, running = true, baseline, lastReadout = -Infinity;
+const get = id => document.getElementById(id);
+const canvas = get("view"), ctx = canvas.getContext("2d");
+let seed = 42026;
+function random() { seed = (Math.imul(1664525,seed)+1013904223)>>>0; return seed/4294967296; }
+function wrapAngle(value) { return ((value % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI); }
+function orbit(name, mass, a, e, periapsisDeg, meanDeg, direction, color, source) {
+  const mean = meanDeg*Math.PI/180;
+  const periapsis = periapsisDeg*Math.PI/180;
+  let E = mean;
+  for (let i=0;i<12;i++) E -= (E-e*Math.sin(E)-mean)/(1-e*Math.cos(E));
+  const c=Math.cos(periapsis), s=Math.sin(periapsis), b=Math.sqrt(1-e*e);
+  const x=a*(Math.cos(E)-e), y=a*b*Math.sin(E);
+  const rate=Math.sqrt(G*(URANUS_MASS+mass)/a**3)/(1-e*Math.cos(E))*direction;
+  const vx=-a*Math.sin(E)*rate, vy=a*b*Math.cos(E)*rate;
+  return {name,mass,color,source,x:c*x-s*y,y:s*x+c*y,vx:c*vx-s*vy,vy:s*vx+c*vy,ax:0,ay:0};
+}
+function initialSystem() {
+  seed=42026;
+  const central={name:"Uranus",mass:URANUS_MASS,color:colors.Uranus,source:"JPL GM",x:0,y:0,vx:0,vy:0,ax:0,ay:0};
+  bodies=[central,...moonData.map((d,i)=>orbit(d[0],d[3],d[1],d[2],d[4],d[5],d[6],i<5?colors.major:colors.small,d[7]))];
+  // Shift the gravitating system into its barycentric frame; the canvas follows Uranus.
+  const total=bodies.reduce((s,b)=>s+b.mass,0);
+  for (const key of ["x","y","vx","vy"]) {
+    const center=bodies.reduce((s,b)=>s+b.mass*b[key],0)/total;
+    for (const b of bodies) b[key]-=center;
+  }
+  particles=[];
+  rings.forEach(([ringName,radius,width],ringIndex)=>{
+    for (let i=0;i<10;i++) {
+      const theta=2*Math.PI*(i/10+ringIndex*0.073)+(random()-.5)*0.055;
+      const radialWidth=Math.max(width,120);
+      const r=radius+(random()-.5)*radialWidth;
+      const eccentricity=(random()-.5)*0.0008;
+      const rr=r*(1-eccentricity);
+      const speed=Math.sqrt(G*URANUS_MASS/rr);
+      particles.push({name:ringName+" ring particle "+(i+1),ring:ringName,x:bodies[0].x+rr*Math.cos(theta),y:bodies[0].y+rr*Math.sin(theta),vx:bodies[0].vx-speed*Math.sin(theta),vy:bodies[0].vy+speed*Math.cos(theta),ax:0,ay:0});
+    }
+  });
+  acceleration(bodies,particles);
+  baseline=energy(bodies);
+  trails=moonData.map(()=>[]);
+  ticks=0;timeBank=0;lastTime=undefined;lastReadout=-Infinity;
+  get("status").hidden=true;
+  recordTrails();
+}
+function acceleration(massive,tracers) {
+  for (const b of massive) { b.ax=0;b.ay=0; }
+  for (let i=0;i<massive.length;i++) {
+    const a=massive[i];
+    for (let j=i+1;j<massive.length;j++) {
+      const b=massive[j],dx=b.x-a.x,dy=b.y-a.y;
+      const r2=dx*dx+dy*dy+SOFTENING_SQUARED, g=G/(r2*Math.sqrt(r2));
+      a.ax+=b.mass*g*dx;a.ay+=b.mass*g*dy;
+      b.ax-=a.mass*g*dx;b.ay-=a.mass*g*dy;
+    }
+  }
+  for (const p of tracers) {
+    p.ax=0;p.ay=0;
+    for (const b of massive) {
+      const dx=b.x-p.x,dy=b.y-p.y,r2=dx*dx+dy*dy+SOFTENING_SQUARED,g=G*b.mass/(r2*Math.sqrt(r2));
+      p.ax+=g*dx;p.ay+=g*dy;
+    }
+  }
+}
+function advance(dt) {
+  for (const b of bodies) { b.vx+=b.ax*dt/2;b.vy+=b.ay*dt/2;b.x+=b.vx*dt;b.y+=b.vy*dt; }
+  for (const p of particles) { p.vx+=p.ax*dt/2;p.vy+=p.ay*dt/2;p.x+=p.vx*dt;p.y+=p.vy*dt; }
+  acceleration(bodies,particles);
+  for (const b of bodies) { b.vx+=b.ax*dt/2;b.vy+=b.ay*dt/2; }
+  for (const p of particles) { p.vx+=p.ax*dt/2;p.vy+=p.ay*dt/2; }
+}
+function energy(massive) {
+  let total=0;
+  for(let i=0;i<massive.length;i++) {
+    const a=massive[i];total+=.5*a.mass*(a.vx*a.vx+a.vy*a.vy);
+    for(let j=i+1;j<massive.length;j++) { const b=massive[j];total-=G*a.mass*b.mass/Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2+SOFTENING_SQUARED); }
+  }
+  return total;
+}
+function recordTrails() {
+  const u=bodies[0];
+  trails.forEach((path,i)=>{const b=bodies[i+1];path.push([b.x-u.x,b.y-u.y]);if(path.length>240)path.shift();});
+}
+function draw() {
+  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(window.devicePixelRatio||1,2);
+  const width=Math.round(w*ratio),height=Math.round(h*ratio);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+  const extent=Number(get("zoom").value),scale=.46*Math.min(w,h)/extent,u=bodies[0];
+  const project=(x,y)=>[w/2+scale*(x-u.x),h/2-scale*(y-u.y)];
+  // Soft scale rings plus measured ring locations. Narrow rings are widened only for visibility.
+  ctx.strokeStyle="#8aa6c422";ctx.lineWidth=1;
+  for(let i=1;i<=4;i++){ctx.beginPath();ctx.arc(w/2,h/2,extent*scale*i/4,0,2*Math.PI);ctx.stroke();}
+  for(const [name,r,width,color] of rings){
+    if(r>extent*1.1)continue;
+    ctx.beginPath();ctx.arc(w/2,h/2,r*scale,0,2*Math.PI);
+    ctx.strokeStyle=color;ctx.globalAlpha=name==="ε"?.32:.14;ctx.lineWidth=Math.max(1,Math.min(8,width*scale));ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  if(get("trails").checked){
+    trails.forEach((path,i)=>{ctx.beginPath();path.forEach(([x,y],j)=>{const p=project(x,y);if(j===0)ctx.moveTo(...p);else ctx.lineTo(...p);});ctx.strokeStyle=bodies[i+1].color;ctx.globalAlpha=i<5?.36:.2;ctx.lineWidth=1;ctx.stroke();});ctx.globalAlpha=1;
+  }
+  for(const p of particles){const [x,y]=project(p.x,p.y);if(x<0||x>w||y<0||y>h)continue;ctx.fillStyle=colors.ring;ctx.globalAlpha=.66;ctx.fillRect(x-.9,y-.9,1.8,1.8);}ctx.globalAlpha=1;
+  // Draw small moons first so the large moons and Uranus remain visible.
+  for(let i=bodies.length-1;i>=0;i--){
+    const b=bodies[i],[x,y]=project(b.x,b.y);if(x< -60||x>w+60||y< -30||y>h+30)continue;
+    const major=i>0&&i<=5, size=i===0?Math.max(7,Math.min(URANUS_RADIUS*scale,25)):major?4.2:(i>=20?2.2:2.7);
+    ctx.fillStyle=b.color;if(i===0){ctx.shadowColor="#56d9e6";ctx.shadowBlur=20;}
+    ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fill();ctx.shadowBlur=0;
+    if(get("labels").checked&&(i===0||major||extent<=180000&&i<=19||extent>=9000000&&i>=20)){
+      ctx.font=i===0||major?"12px system-ui":"10px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#050913";ctx.strokeText(b.name,x+size+4,y-4);ctx.fillStyle="#eef4ff";ctx.fillText(b.name,x+size+4,y-4);ctx.lineWidth=1;
+    }
+  }
+  const bar=extent>1000000?extent/4:extent>200000?100000:20000;
+  ctx.fillStyle="#afbdd2";ctx.fillRect(16,h-22,bar*scale,2);ctx.font="12px system-ui";ctx.fillText(bar.toLocaleString()+" km",16,h-28);
+}
+function frame(now){
+  const seconds=lastTime===undefined?0:Math.min(.1,(now-lastTime)/1000);lastTime=now;
+  if(running){timeBank+=seconds*Number(get("speed").value)*DAY;let steps=0;while(timeBank>=STEP&&steps<240){advance(STEP);timeBank-=STEP;ticks++;steps++;if(ticks%6===0)recordTrails();}}
+  if(now-lastReadout>=250){
+    get("elapsed").textContent=(ticks*STEP/DAY).toFixed(2)+" days";
+    const change=(energy(bodies)-baseline)/Math.abs(baseline);get("error").textContent=change.toExponential(2);
+    if(!Number.isFinite(change)){running=false;get("play").textContent="Play";get("status").textContent="The integration became unstable. Reset to restart.";get("status").hidden=false;}
+    lastReadout=now;
+  }
+  if(get("status").hidden)draw();requestAnimationFrame(frame);
+}
+get("play").addEventListener("click",()=>{if(!get("status").hidden)return;running=!running;lastTime=undefined;get("play").textContent=running?"Pause":"Play";});
+get("reset").addEventListener("click",()=>{running=true;get("play").textContent="Pause";initialSystem();});
+get("speed").addEventListener("input",()=>{get("speedValue").value=Number(get("speed").value).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');});
+get("zoom").addEventListener("change",draw);get("labels").addEventListener("change",draw);get("trails").addEventListener("change",draw);
+canvas.addEventListener("pointermove",event=>{
+  const rect=canvas.getBoundingClientRect(),extent=Number(get("zoom").value),scale=.46*Math.min(rect.width,rect.height)/extent,u=bodies[0];
+  const x=event.clientX-rect.left,y=event.clientY-rect.top;
+  let nearest=null,best=14;
+  for(const b of bodies){const d=Math.hypot(rect.width/2+scale*(b.x-u.x)-x,rect.height/2-scale*(b.y-u.y)-y);if(d<best){best=d;nearest=b;}}
+  canvas.title=nearest?`${nearest.name}: ${nearest.mass.toExponential(3)} kg (${nearest.source})`:"";
+});
+initialSystem();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
