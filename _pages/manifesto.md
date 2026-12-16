@@ -43,6 +43,20 @@ If hierarchy can limit the exchange of ideas, academia is one place to ask how k
 
 What is academia? It is not the university, the research institute, the college or school as we know it. It is the cathedral for the pursuit of knowledge for the sake of knowledge. Ungoverned and ungovernable. No hierarchy, no funding sources, no tenure, no post-tenure review. No endowment, no one endowed. Not beholden to industry or to policy makers. Academia is to be a foundational pillar of democracy - To know. Along with industry - To do. And policy - To not do. But who pays for it?  We pay for it because it is valuable to all of us. Academia is part of a loop - providing the knowledge that allows us to make decisions for industry and policy. I'll see you in Athens.
 
+## Science is a hammer, but a damn good hammer
+
+Not all knowledge comes from science. We learn through art, history, philosophy, relationships, and the experience of living. Science is one powerful way of asking questions about the physical world; it does not answer every kind of question, and it does not decide what we ought to value.
+
+Science also has a place within a wider philosophical picture. Scientific inquiry begins with working assumptions: that a world exists independently of our thoughts about it, that its processes show patterns we can investigate, and that observation, logic, and mathematics can help us describe those patterns. These assumptions make inquiry possible, but science cannot establish them all from outside any assumptions at all.
+
+Roger Penrose offers one way to picture the relationship between mathematics and physical reality. He describes three worlds: the physical world, the mental world, and the Platonic mathematical world, a realm of abstract forms and mathematical truths. In his picture, a small part of physical reality gives rise to minds; a small part of the mental world can grasp mathematical truths; and a small part of mathematics appears to govern the physical world. The arrows form a cycle in which each world is reflected in another, though how these connections work remains a mystery (Roger Penrose, [*The Road to Reality: A Complete Guide to the Laws of the Universe*](https://books.google.com/books?id=csaaQgAACAAJ), 2004, §1.3).
+
+Scientific explanations should be testable: they should lead to observations or experiments that can check them. A strong claim should also be falsifiable in principle—there must be some possible result that would count against it. When several explanations fit the evidence, the principle of parsimony favors the simplest one that adequately accounts for what we observe. These are guides to inquiry, not guarantees that a claim is true or that the simplest account is always right.
+
+Science has helped us uncover the rules of the game we are playing: the motion of planets, the behavior of matter and energy, the evolution of life, and the causes of disease. Those discoveries have opened doors to knowledge and made new forms of understanding and action possible.
+
+My strong opinion is that science will be the tool that saves us from ourselves. It helps us see the consequences of our choices and discover paths we could not otherwise find. The tool cannot choose our aims for us; that is why it must grow alongside the gentleness, love, free thought, and democracy we commit to practicing.
+
 If knowledge is a shared foundation for society, then we must also ask what it means to own the ideas and resources that knowledge depends on.
 
 ## Properties of Property
@@ -71,7 +85,8 @@ We commit to:
 - **Gentleness:** Speak and act with care, especially when we disagree; make room for mistakes, questions, and repair.
 - **Love for one another:** Treat each person as worthy of care. Offer time, attention, and practical help, and receive them without turning care into a debt.
 - **Free thought:** Protect each person’s freedom to question, explore unfamiliar ideas, change their mind, and speak without fear of humiliation or retaliation.
-- **Democracy:** Make shared decisions with the people affected by them. Listen to dissent, explain our reasoning, and keep authority answerable to the community.
+- **Debate and disagreement:** Make room for honest disagreement without treating one another as enemies. Challenge ideas with reasons and curiosity, listen to understand, and pause when a conversation becomes heated. No disagreement justifies threats or violence.
+- **Democracy:** Make shared decisions with the people affected by them. Listen to dissent, explain our reasoning, and keep authority answerable to the community. Treat urgency in a person’s voice as a reason to listen closely: it can reveal suffering and how much is at stake for them. Hear first, and give greater weight to, those who bear the greatest consequences—especially when others have less at stake and less to lose.
 
 ## To be continued ...
 
