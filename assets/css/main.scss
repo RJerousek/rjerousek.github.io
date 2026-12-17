@@ -12,7 +12,7 @@
    Keep the decorative images still while page content scrolls.
    ========================================================= */
 
-@media (min-width: 1400px) {
+@media (min-width: 900px) {
   body {
     isolation: isolate;
   }
@@ -22,7 +22,7 @@
     position: fixed;
     inset-block: 0;
     z-index: -1;
-    width: 8vw;
+    width: clamp(60px, 7vw, 140px);
     content: "";
     background-position: center;
     background-size: cover;
@@ -43,7 +43,7 @@
   }
 }
 
-@media (min-width: 1400px) and (prefers-color-scheme: dark) {
+@media (min-width: 900px) and (prefers-color-scheme: dark) {
   body::before,
   body::after {
     opacity: 0.2;
