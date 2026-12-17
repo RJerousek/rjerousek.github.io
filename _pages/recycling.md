@@ -4,7 +4,7 @@ permalink: /recycling/
 layout: single
 ---
 
-**scoon** *verb* to drive (or ride, or walk) around looking for treasures left at the curb as trash to take home.
+**scoon** /skuːn/ *verb* to drive, ride, or walk around looking for treasures left at the curb as trash to take home.
 
 I like to drive around and look for treasures people have left on the curb as trash. A discarded chair, a useful object, or something with a little character can still have plenty of life left in it.
 
