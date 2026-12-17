@@ -22,12 +22,12 @@
     position: fixed;
     inset-block: 0;
     z-index: -1;
-    width: clamp(60px, 7vw, 140px);
+    width: clamp(100px, 16vw, 280px);
     content: "";
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    opacity: 0.28;
+    opacity: 0.65;
     pointer-events: none;
   }
 
@@ -46,8 +46,8 @@
 @media (min-width: 900px) and (prefers-color-scheme: dark) {
   body::before,
   body::after {
-    opacity: 0.2;
-    filter: brightness(0.7);
+    opacity: 0.5;
+    filter: brightness(0.8);
   }
 }
 
