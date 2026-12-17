@@ -1,0 +1,211 @@
+#!/usr/bin/env ruby
+# Refresh public ORCID works in the marked publication blocks of the CV source.
+
+require "json"
+require "net/http"
+require "pathname"
+require "set"
+require "uri"
+
+ROOT = Pathname.new(__dir__).parent
+TEX_PATH = ROOT.join("assets/files/RJerousekCV_4_21_2026.tex")
+ORCID_ID = "0000-0002-3671-2005"
+API_ROOT = "https://pub.orcid.org/v3.0/#{ORCID_ID}"
+HEADERS = {
+  "Accept" => "application/vnd.orcid+json",
+  "User-Agent" => "rjerousek-cv-orcid-sync/1.0"
+}.freeze
+
+def fetch_json(path)
+  uri = URI("#{API_ROOT}#{path}")
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+    http.get(uri.request_uri, HEADERS)
+  end
+  unless response.is_a?(Net::HTTPSuccess)
+    raise "ORCID API returned #{response.code} for #{path}"
+  end
+
+  JSON.parse(response.body)
+end
+
+def field_value(object, *path)
+  path.reduce(object) do |current, key|
+    current.is_a?(Hash) ? current[key] : nil
+  end
+end
+
+def normalized_title(title)
+  title.to_s.unicode_normalize(:nfkd).downcase.gsub(/[^\p{Alnum}]/, "")
+end
+
+def normalized_doi(doi)
+  doi.to_s.downcase
+     .sub(%r{\Ahttps?://(?:dx\.)?doi\.org/}, "")
+     .sub(/\Adoi:\s*/, "")
+     .sub(/[.,;]+\z/, "")
+     .strip
+end
+
+def tex_escape(value)
+  replacements = {
+    "\\" => "\\textbackslash{}", "&" => "\\&", "%" => "\\%",
+    "$" => "\\$", "#" => "\\#", "_" => "\\_", "{" => "\\{",
+    "}" => "\\}", "~" => "\\textasciitilde{}", "^" => "\\textasciicircum{}"
+  }
+  value.to_s.gsub(/[\\&%$#_{}~^]/) { |character| replacements.fetch(character) }
+end
+
+def work_type(summary)
+  summary["type"] || summary["work-type"] || ""
+end
+
+def work_title(work)
+  field_value(work, "title", "title", "value") ||
+    field_value(work, "title", "value") || "Untitled work"
+end
+
+def work_doi(work)
+  ids = field_value(work, "external-ids", "external-id") || []
+  ids.each do |id|
+    return id["external-id-value"] if id["external-id-type"].to_s.downcase == "doi"
+  end
+  nil
+end
+
+def authors_for(work)
+  contributors = field_value(work, "contributors", "contributor") || []
+  names = contributors.filter_map do |contributor|
+    field_value(contributor, "credit-name", "value") ||
+      field_value(contributor, "contributor-name", "value")
+  end
+  return "" if names.empty?
+
+  if names.length > 10
+    names = names.first(10) + ["et al."]
+  end
+  return names.first if names.length == 1
+
+  "#{names[0...-1].join(", ")}, and #{names.last}"
+end
+
+def generated_citation(work, summary)
+  citation = field_value(work, "citation", "citation-value")
+  citation_type = field_value(work, "citation", "citation-type").to_s.upcase
+  doi = work_doi(work) || work_doi(summary)
+
+  if citation && !citation.empty? && citation_type != "BIBTEX"
+    citation = citation.strip
+    citation += " doi:#{doi}" if doi && !normalized_doi(citation).include?(normalized_doi(doi))
+    return "\\cvpub{#{tex_escape(citation)}}"
+  end
+
+  title = work_title(work)
+  year = field_value(work, "publication-date", "year", "value") ||
+         field_value(summary, "publication-date", "year", "value") || "n.d."
+  venue = field_value(work, "journal-title", "value") ||
+          field_value(summary, "journal-title", "value")
+  author_text = authors_for(work)
+  parts = []
+  parts << tex_escape(author_text) unless author_text.empty?
+  parts << "(#{tex_escape(year.to_s)})."
+  parts << "``#{tex_escape(title)}''."
+  parts << "\\textit{#{tex_escape(venue)}}." if venue && !venue.empty?
+  parts << "doi:#{tex_escape(doi)}." if doi
+  "\\cvpub{#{parts.join(" ")}}"
+end
+
+def marker_pattern(section)
+  /^% ORCID_SYNC_BEGIN: #{Regexp.escape(section)}\r?\n.*?^% ORCID_SYNC_END: #{Regexp.escape(section)}[ \t]*$/m
+end
+
+def existing_manual_titles(source)
+  stripped = source.gsub(marker_pattern("refereed"), "")
+                   .gsub(marker_pattern("proceedings"), "")
+  stripped.scan(/``(.*?)''/).flatten.map { |title| normalized_title(title) }.to_set
+end
+
+def existing_manual_dois(source)
+  stripped = source.gsub(marker_pattern("refereed"), "")
+                   .gsub(marker_pattern("proceedings"), "")
+  stripped.scan(/(?:doi:\s*|doi\.org\/)(10\.\d{4,9}\/[^\s\]}]+)/i)
+          .flatten.map { |doi| normalized_doi(doi) }.to_set
+end
+
+def select_summaries
+  groups = fetch_json("/works")["group"] || []
+  summaries = groups.filter_map do |group|
+    versions = group["work-summary"] || []
+    versions.max_by { |item| item.fetch("display-index", "0").to_i }
+  end
+  raise "ORCID returned no public works; leaving the CV unchanged" if summaries.empty?
+
+  summaries
+end
+
+def generated_entries(summaries, section, known_titles, known_dois)
+  accepted_types = if section == "refereed"
+                     %w[journal-article]
+                   else
+                     %w[conference-paper conference-abstract conference-poster conference-proceedings]
+                   end
+
+  entries = summaries.filter_map do |summary|
+    next unless accepted_types.include?(work_type(summary))
+
+    title = work_title(summary)
+    doi = work_doi(summary)
+    next if known_titles.include?(normalized_title(title))
+    next if doi && known_dois.include?(normalized_doi(doi))
+
+    put_code = summary["put-code"]
+    work = begin
+      fetch_json("/work/#{put_code}")
+    rescue StandardError => error
+      warn "Could not read ORCID work #{put_code}: #{error.message}; using summary data"
+      summary
+    end
+    year = field_value(work, "publication-date", "year", "value") ||
+           field_value(summary, "publication-date", "year", "value")
+    {
+      year: year.to_s.to_i,
+      title: title,
+      doi: doi,
+      tex: generated_citation(work, summary)
+    }
+  end
+
+  entries.sort_by { |entry| [-entry[:year], entry[:title].downcase] }
+         .map { |entry| entry[:tex] }
+end
+
+source = TEX_PATH.read
+manual_titles = existing_manual_titles(source)
+manual_dois = existing_manual_dois(source)
+summaries = select_summaries
+
+updated = {
+  "refereed" => generated_entries(summaries, "refereed", manual_titles, manual_dois),
+  "proceedings" => generated_entries(summaries, "proceedings", manual_titles, manual_dois)
+}
+
+updated_source = source.dup
+updated.each do |section, entries|
+  replacement = [
+    "% ORCID_SYNC_BEGIN: #{section}",
+    "% Synced from the public ORCID record; edit the record to change these entries.",
+    *entries,
+    "% ORCID_SYNC_END: #{section}"
+  ].join("\n")
+  pattern = marker_pattern(section)
+  raise "Missing ORCID sync markers for #{section}" unless updated_source.match?(pattern)
+
+  updated_source.sub!(pattern, replacement)
+end
+
+if updated_source != source
+  TEX_PATH.write(updated_source)
+  puts "Updated ORCID publication blocks in #{TEX_PATH.relative_path_from(ROOT)}"
+else
+  puts "ORCID publication blocks are already current"
+end
+puts "New public works added: #{updated.fetch("refereed").length} journal articles, #{updated.fetch("proceedings").length} conference works"

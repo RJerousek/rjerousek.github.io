@@ -1,0 +1,204 @@
+% Richard G. Jerousek, Ph.D. -- Curriculum Vitae
+% Edit this file, then run `make cv` from the repository root to rebuild the PDF.
+% Run `make cv-sync` to refresh the marked publication blocks from ORCID first.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{fontspec}
+\usepackage{microtype}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\IfFileExists{/Library/Fonts/AGaramondPro-Regular.otf}{%
+  \setmainfont[
+    Path=/Library/Fonts/,
+    UprightFont=AGaramondPro-Regular.otf,
+    ItalicFont=AGaramondPro-Italic.otf,
+    BoldFont=AGaramondPro-Bold.otf,
+    BoldItalicFont=AGaramondPro-BoldItalic.otf
+  ]{AGaramondPro}%
+}{\setmainfont{EB Garamond}}
+\IfFileExists{/Library/Fonts/Microsoft/Arial.ttf}{%
+  \setsansfont[
+    Path=/Library/Fonts/Microsoft/,
+    UprightFont=Arial.ttf,
+    ItalicFont=Arial Italic.ttf,
+    BoldFont=Arial Bold.ttf,
+    BoldItalicFont=Arial Bold Italic.ttf
+  ]{Arial}%
+}{\setsansfont{Liberation Sans}}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt plus 0.5pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{empty}
+
+\newcommand{\cvsection}[1]{%
+  \vspace{8pt}{\sffamily\bfseries\large #1\par}\vspace{2pt}\hrule\vspace{4pt}}
+\newcommand{\cvsubsection}[1]{\vspace{3pt}{\sffamily\bfseries #1\par}\vspace{2pt}}
+\newcommand{\cvitem}[3]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}#1 & #3\\[-1pt]\multicolumn{2}{@{}l@{}}{\small #2}
+  \end{tabularx}\vspace{2pt}}
+\newcommand{\cvrow}[2]{\begin{tabularx}{\textwidth}{@{}X r@{}}#1&#2\\\end{tabularx}}
+\newcommand{\cvpub}[1]{\item #1}
+\newenvironment{cvpubs}{\begin{itemize}[leftmargin=1.25em,label={},itemsep=1pt,topsep=1pt,parsep=0pt]}{\end{itemize}}
+
+\begin{document}
+\begin{center}
+  {\fontsize{20}{23}\selectfont Richard G. Jerousek, Ph.D.\par}
+  \vspace{2pt}
+  {\itshape Planetary Astrophysicist\par}
+  Associate Lecturer \& Robinson Observatory Director\par
+  Physics Department, University of Central Florida\par
+  \href{mailto:Richard.Jerousek@ucf.edu}{Richard.Jerousek@ucf.edu}
+\end{center}
+\vspace{4pt}
+
+\cvsection{Education}
+\cvitem{Ph.D. Physics}{Determining the Small-Scale Structure and Particle Properties in Saturn's Rings with Stellar and Radio Occultations}{University of Central Florida \hspace{1em} 2018}
+\cvrow{Master's Physics \hfill University of Central Florida}{2008}\par
+\cvrow{Bachelor's Physics/Mathematics minor \hfill University of Central Florida}{2006}
+
+\cvsection{Work Experience}
+\cvrow{University of Central Florida \hfill Associate Lecturer}{2024--}\par
+\cvrow{University of Central Florida \hfill Lecturer}{2020--2024}\par
+\cvrow{Valencia College \hfill Tenure-track Instructor}{2018--2020}\par
+\cvrow{Valencia College \hfill Continuing contract/adjunct professor/lab instructor}{2008--2018}\par
+\cvrow{University of Central Florida \hfill Research Scientist -- Cassini UVIS}{2009--2014}
+
+\cvsection{Research Grants}
+\cvitem{Tesseral field and differential rotation of Saturn using its ring structures}{NASA Cassini Data Analysis Program \hfill Co-I: \$155k}{2025--2026}
+\cvitem{A cross-dataset analysis of particle size and structure in Saturn's narrow ringlets}{NASA Cassini Data Analysis Program \hfill PI: \$520k}{2024--2027}
+\cvitem{Mesoscale Structures in Saturn's Rings}{NASA Cassini Data Analysis Program \hfill Co-I: \$500k}{2020--2023}
+\cvitem{Stellar Occultation by Saturn's Rings in the UV Hubble Space Telescope}{HST Cycle 25 GO program \hfill Co-I: \$10k}{2018--2020}
+
+\cvsection{Teaching Awards and Grants}
+\cvsubsection{Awards}
+\cvrow{College of Sciences Undergraduate Teaching Excellence Award}{2026}\par
+\cvrow{College of Sciences TONI Award: High Impact or High-Quality Instruction}{2025}\par
+\cvrow{College of Sciences Outstanding Instruction Award: Successful Course Design or Transformation}{2024}
+\cvsubsection{Grants}
+\cvitem{Harnessing the power of GPT to transform online courses, foster scientific literacy, and deter cheating}{Digital Curriculum Innovation Initiative \hfill PI}{2023--2024}
+\cvitem{PHY 2048 Course Redesign}{Course Redesign Initiative (CRI Extension) \hfill Co-I}{2021--2022}
+
+\cvsection{Teaching}
+\textbf{Modalities:} Large and small classes (10--450 students), face-to-face, mixed mode, and online.\par
+\textbf{Courses taught:} Advanced Observational Astronomy (AST 5263); Experimental Methods in Astronomy (AST 4700); Galaxies and Cosmology (AST 3402); Solar System Astronomy (AST 3110); Numerical Computing in Python (PHZ 3150); Physics I with Calculus (PHY 2048, including honors); Physics II with Calculus (PHY 2049, including honors); College Physics I (PHY 2053); College Physics II (PHY 2054); Introductory Astronomy (AST 2002); Selected Topics in Physics (PHY 2932); Directed Independent Research (PHY 4912).
+
+\newpage
+\cvsection{Publications}
+\cvsubsection{Refereed Articles}
+\begin{cvpubs}
+% ORCID_SYNC_BEGIN: refereed
+% Synced from the public ORCID record; edit the record to change these entries.
+% ORCID_SYNC_END: refereed
+\cvpub{Jerousek, Richard G., Joshua E. Colwell, Larry W. Esposito, Matthew S. Tiscareno, Mark C. Lewis, Leos Pohl, and Diego A. Benavides (2024). ``The smallest structures in Saturn's rings from UVIS stellar occultations.'' \textit{Icarus} 415, 116069. \url{https://www.sciencedirect.com/science/article/pii/S0019103524001295}}
+\cvpub{Jerousek, Richard G., Joshua E. Colwell, Matthew M. Hedman, Richard G. French, Essam A. Marouf, Larry W. Esposito, and Philip D. Nicholson (2020). ``Saturn's C ring and Cassini division: Particle sizes from Cassini UVIS, VIMS, and RSS occultations.'' \textit{Icarus} 344, 113565.}
+\cvpub{Jerousek, Richard G., Joshua E. Colwell, Larry W. Esposito, Philip D. Nicholson, and Matthew M. Hedman (2016). ``Small particles and self-gravity wakes in Saturn's rings from UVIS and VIMS stellar occultations.'' \textit{Icarus} 279, 36--50.}
+\cvpub{Jerousek, Richard G., Joshua E. Colwell, and Larry W. Esposito (2011). ``Morphology and variability of the Titan ringlet and Huygens ringlet edges.'' \textit{Icarus} 216(1), 280--291.}
+\cvpub{Afigbo, Victor M., Matthew M. Hedman, Phillip Nicholson, Richard G. French, Christopher Mankovich, Richard G. Jerousek, and Janosz Dewberry (2025). ``Unveiling What Makes Saturn Ring: Quantifying the Amplitudes of Saturn's Planetary Normal-Mode Oscillations and Trends in C-Ring Properties Using Kronoseismology (VII).'' \textit{Journal of Geophysical Research: Planets}. doi:10.1029/2024JE008710.}
+\cvpub{French, R. G., P. D. Nicholson, M. M. Hedman, H. Salo, E. A. Marouf, C. A. McGhee-French, N. Rappaport, J. Colwell, R. Jerousek, V. M. Afigbo, and S. Flury (2025). ``Further reverberations of the 1983 impact with Saturn's C ring.'' \textit{Icarus}, 116463.}
+\cvpub{Esposito, L. W., J. E. Colwell, S. Eckert, M. R. Green, R. G. Jerousek, and S. Madhusudhanan (2025). ``Statistics of Saturn's ring occultations: Implications for structure, dynamics, and origins.'' \textit{Icarus} 429, 116386. \url{https://doi.org/10.1016/j.icarus.2024.116386}}
+\cvpub{Green, M. R., J. E. Colwell, L. W. Esposito, and R. G. Jerousek (2024). ``Particle sizes in Saturn's rings from UVIS stellar occultations 2. Outlier Populations in the C ring and Cassini Division.'' \textit{Icarus}, 116081. \url{https://www.sciencedirect.com/science/article/pii/S0019103524001416}}
+\cvpub{Sega, Daniel D., Glen Stewart, Joshua E. Colwell, Girish M. Duvvuri, Richard Jerousek, and Larry Esposito (2024). ``The dynamics of self-gravity wakes in the Mimas 5:3 bending wave: Modifying the linear theory.'' \textit{Icarus}, 115987. \url{https://www.sciencedirect.com/science/article/pii/S0019103524000459}}
+\cvpub{Jarmak, S. G., T. M. Becker, J. E. Colwell, R. G. Jerousek, and L. W. Esposito (2022). ``Solar occultation observations of Saturn's rings with Cassini UVIS.'' \textit{Icarus} 388, 115237.}
+\cvpub{Brooks, Shawn, Tracy M. Becker, Kevin Baillie, Heidi Becker, E. Todd Bradley, Joshua E. Colwell, Jeffrey N. Cuzzi, Imke de Pater, Stephanie Eckert, Maryame El Moutamid, et al. (2021). ``Frontiers in Planetary Rings Science.'' \textit{Bulletin of the American Astronomical Society} 53(4), 258.}
+\cvpub{Tiscareno, Matthew S., Philip D. Nicholson, Jeffrey N. Cuzzi, Linda J. Spilker, Carl D. Murray, Matthew M. Hedman, Joshua E. Colwell, Joseph A. Burns, Shawn M. Brooks, Roger N. Clark, et al. (2019). ``Close-range remote sensing of Saturn's rings during Cassini's ring-grazing orbits and Grand Finale.'' \textit{Science} 364(6445), eaau1017.}
+\cvpub{Esposito, Larry W., Nicole Albers, Bonnie K. Meinke, Miodrag Sremcevic, Prasanna Madhusudhanan, Joshua E. Colwell, and Richard G. Jerousek (2012). ``A predator-prey model for moon-triggered clumping in Saturn's rings.'' \textit{Icarus} 217(1), 103--114.}
+\cvpub{Colwell, J. E., L. W. Esposito, R. G. Jerousek, M. Sremcevic, D. Pettis, and E. T. Bradley (2010). ``Cassini UVIS stellar occultation observations of Saturn's rings.'' \textit{The Astronomical Journal} 140(6), 1569.}
+\end{cvpubs}
+
+\cvsubsection{Proceedings}
+\begin{cvpubs}
+% ORCID_SYNC_BEGIN: proceedings
+% Synced from the public ORCID record; edit the record to change these entries.
+% ORCID_SYNC_END: proceedings
+\cvpub{Eckert, S., J. E. Colwell, R. Jerousek, T. M. Becker, and L. W. Esposito (2025). ``Stellar Occultation Diffraction as a Probe of Edge Structure in Saturn's Narrow, Eccentric Ringlets.'' AGU25.}
+\cvpub{Colwell, J., E. Faulkner, A. Goforth, R. Jerousek, and L. Esposito (2025). ``Opaque Expanses in Saturn's B ring.'' EPSC-DPS Joint Meeting 2025, EPSC-DPS2025-1101. doi:10.5194/epsc-dps2025-1101.}
+\cvpub{Jerousek, R. G., T. M. Becker, J. E. Colwell, S. Eckert, L. W. Esposito, R. G. French, M. M. Hedman, S. G. Jarmak, P. D. Nicholson, and C. Peterson (2025). ``Comparison of Orbital Phase-Resolved Structure and Particle Sizes in Saturnian and Uranian Ringlets.'' AAS/Division for Planetary Sciences Meeting Abstracts 55, 112.06.}
+\cvpub{Jerousek, R. G., C. Peterson, T. M. Becker, J. E. Colwell, L. W. Esposito, and S. G. Jarmak (2024). ``Saturn's Narrow and Eccentric Ringlets: Composition and Structure.'' AGU24.}
+\cvpub{Jerousek, R. G., S. S. Eikenberry, J. E. Colwell, L. W. Esposito, P. D. Nicholson, M. R. Green, A. S. D. Foster, M. M. Hedman, T. M. Becker, G. M. Holsclaw, M. El Moutamid, M. S. Tiscareno, S. Eckert, S. G. Jarmak, and D. D. Sega (July 2023). ``High-Speed Stellar Occultations: Not Just Rings!'' LPI Contributions 2808, 8146.}
+\cvpub{Afigbo, V., M. M. Hedman, P. D. Nicholson, R. G. French, C. Mankovich, R. Jerousek, and J. Dewberry (2024). ``Echoes from the Depths: Investigating Saturn's Interior Using Ring-Seismology.'' AGU24.}
+\cvpub{Afigbo, V., M. M. Hedman, P. D. Nicholson, R. G. French, C. Mankovich, R. Jerousek, and J. Dewberry (2024). ``Weighing Snowballs: Resonant Responses to Satellite and Planetary Perturbations Reveal Secrets of Saturn's C-Ring.'' AGU24.}
+\cvpub{Green, M., J. E. Colwell, L. W. Esposito, and R. G. Jerousek (2024). ``A Comparative Analysis of Cassini UVIS Data Using 3D Monte Carlo Simulations: Exploring Saturn's A Ring.'' AGU24.}
+\cvpub{Colwell, J. E., A. Goforth, C. Coleman, R. Jerousek, and L. Esposito (2024). ``Saturn's B Ring Phantoms: Frequency, Properties, and Distribution.'' AGU24.}
+\cvpub{Ajello, J. M., G. M. Holsclaw, W. E. McClintock, L. W. Esposito, M. Chaffin, A. R. Hendrix, W. Pryor, R. Jerousek, and J. Colwell (July 2023). ``UV Spectroscopy of the Uranus Upper Atmosphere.'' LPI Contributions 2808, 8037.}
+\cvpub{Becker, T. M., R. S. Giles, T. K. Greathouse, K. D. Retherford, S. A. Stern, J. A. Kammer, P. M. Molyneux, U. Raut, S. Jarmak, K. E. Miller, R. J. Cartwright, C. B. Beddingfield, J. E. Colwell, R. G. Jerousek, V. Hue, T. A. Nordheim, A. Lusay-Kuti, L. Roth, S. M. Brooks, A. R. Hendrix, E. M. Royer, and S. Eckert (July 2023). ``The Ultraviolet as a Probe for Processes in the Uranian System.'' LPI Contributions 2808, 8091.}
+\cvpub{Eckert, S., R. G. Jerousek, J. E. Colwell, M. R. Green, L. W. Esposito, and T. M. Becker (July 2023). ``Statistical Analysis of High-Resolution Uranian Stellar Occultations.'' LPI Contributions 2808, 8141.}
+\cvpub{Eckert, Stephanie, Hannah Lander, Larry Esposito, Joshua Colwell, and Richard Jerousek (October 2023). ``Phase dependence of Cassini UVIS stellar occultation statistics in Saturn's A Ring density waves.'' AAS/Division for Planetary Sciences Meeting Abstracts 55, 112.06.}
+\cvpub{Esposito, Larry, Joshua Colwell, Stephanie Eckert, Melody Green, Richard Jerousek, Sreenivas Madhusudhanan, and Vijay Luthra (October 2023). ``Statistics of Saturn's Ring Occultations: Implications for Structure, Dynamics and Origins.'' AAS/Division for Planetary Sciences Meeting Abstracts 55, 112.05.}
+\cvpub{Holsclaw, G. M., W. E. McClintock, L. W. Esposito, J. Ajello, M. Chaffin, D. Bhattacharyya, A. R. Hendrix, W. Pryor, R. Jerousek, and J. Colwell (July 2023). ``Critical Science Enabled by Ultraviolet Instrumentation on the Uranus Orbiter.'' LPI Contributions 2808, 8183.}
+\cvpub{Jerousek, Richard, Larry Esposito, and Stephanie Eckert (October 2023). ``A trimodal optical depth model for mesoscale structure in Saturn's rings: wakes and ghosts fit data better than wakes alone.'' AAS/Division for Planetary Sciences Meeting Abstracts 55, 110.08.}
+\cvpub{Lander, Hannah, Stephanie Eckert, Larry Esposito, Joshua Colwell, and Richard Jerousek (October 2023). ``Structural changes within Saturn's A ring density waves revealed by Cassini UVIS stellar occultation statistics.'' AAS/Division for Planetary Sciences Meeting Abstracts 55, 110.07.}
+\cvpub{Esposito, Larry W., Miodrag Sremcevic, Joshua Colwell, Stephanie Eckert, and Richard Jerousek (2022). ``Shape and compression of self-gravity wakes in Saturn's rings.'' EGU General Assembly Conference Abstracts, EGU22-6601.}
+\cvpub{Hsu, Sean, Robert Andrew Marshall, Richard Jerousek, and Nicolas Lee (2022). ``Planetary Rings, Meteoroid and Dust Populations, and Effects I Oral.'' Fall Meeting 2022, AGU.}
+\cvpub{Jerousek, Richard, Joshua Colwell, and Larry Esposito (2022). ``A Close Look at the C Ring Plateaus from Cassini Stellar and Radio Occultations.'' AAS/Division for Planetary Sciences Meeting Abstracts 54(8), 301--03.}
+\cvpub{Jerousek, Richard, Joshua E. Colwell, and Larry W. Esposito (2022). ``The 3rd Dimension of the C Ring Plateaus from Cassini Stellar and Radio Occultations.'' AGU Fall Meeting Abstracts 2022, P35E-1920.}
+\cvpub{Colwell, Joshua, Madisyn Brooks, Richard Jerousek, Casey Coleman, Kirsten Lina, Austin Rothermich, and Larry Esposito (2021). ``Phantoms in the Dark: Mesoscale Openings in the Core of Saturn's B Ring.'' Copernicus Meetings technical report.}
+\cvpub{Colwell, Joshua, Madisyn Brooks, Richard Jerousek, Casey Coleman, Matthew Tiscareno, Klaus-Michael Aye, Mark Lewis, and Larry Esposito (2021). ``Irregular Structure in the Core of Saturn's B Ring.'' AGU Fall Meeting Abstracts 2021, P34A-01.}
+\cvpub{Colwell, Joshua, Casey Coleman, Kirsten Lina, Richard Jerousek, Matthew Tiscareno, Klaus-Michael Aye, and Larry Esposito (2021). ``Small-Scale Structure in the Core of Saturn's B Ring.'' AAS/Division for Planetary Sciences Meeting Abstracts 53(7), 407--04.}
+\cvpub{Eckert, Stephanie, Joshua E. Colwell, Richard G. Jerousek, Larry W. Esposito, and Ronit Luthra (2021). ``Characterizing self-gravity wake morphology in Saturn's rings from Cassini UVIS stellar occultation statistics.'' European Planetary Science Congress, EPSC2021-860.}
+\cvpub{Eckert, Stephanie N., Joshua Colwell, Larry Esposito, and Richard Jerousek (2021). ``Self-Gravity Wake Properties in Saturn's A Ring Density Waves from Cassini UVIS stellar occultation data.'' AAS/Division for Planetary Sciences Meeting Abstracts 53(7), 407--06.}
+\cvpub{Esposito, Larry W., Miodrag Sremcevic, Joshua Colwell, Stephanie Eckert, and Richard Jerousek (2021). ``Flattening of ring particles and self-gravity wakes in Saturn's rings.'' EGU General Assembly Conference Abstracts, EGU21-3519.}
+\cvpub{Green, Melody R., Joshua E. Colwell, Richard Jerousek, and Mark Lewis (2021). ``Characterization of Particle Sizes and Local Gaps in Saturn's C Ring from Stellar Occultation Data.'' AAS/Division for Planetary Sciences Meeting Abstracts 53(7), 407--05.}
+\cvpub{Jerousek, Richard, Joshua Colwell, Matthew Tiscareno, Mark Lewis, and Klaus-Michael Aye (December 2021). ``Small-scale azimuthal structure in Saturn's rings.'' AGU Fall Meeting Abstracts 2021, P35E-2168.}
+\cvpub{Jerousek, Richard, and Larry W. Esposito (2021a). ``P35E: Planetary Rings, Meteoroid and Dust Impacts, and Effects Online Poster Summary.'' AGU Fall Meeting 2021.}
+\cvpub{Jerousek, Richard, and Larry W. Esposito (2021b). ``Planetary Rings, Meteoroid and Dust Populations, and Effects II Poster Summary.'' AGU Fall Meeting 2021.}
+\cvpub{Lee, Nicolas, Sean Hsu, Richard Jerousek, Benjamin Estacio, and Larry W. Esposito (2021). ``Planetary Rings, Meteoroid and Dust Populations, and Effects I Oral.'' AGU Fall Meeting 2021.}
+\cvpub{Luthra, Vijay, Stephanie Eckert, Joshua Colwell, and Richard Jerousek (2021). ``Atlas of Statistical Moments of UVIS Stellar Occultation Data of Saturn's Rings.'' AAS/Division for Planetary Sciences Meeting Abstracts 53(7), 407--08.}
+\cvpub{Mauricio-Gonzalez, Adrian, Joshua Colwell, and Richard Jerousek (2021). ``Azimuthal Variability at Edges in Saturn's Rings from Binary Star Occultations.'' AAS/Division for Planetary Sciences Meeting Abstracts 53(7), 407--09.}
+\cvpub{Brooks, Madisyn, Joshua E. Colwell, and Richard Jerousek (2020). ``Phantoms in the Dark: Azimuthally and Radially Limited Regions of Translucence in Opaque Regions of Saturn's B Ring.'' AGU Fall Meeting Abstracts 2020, P015-0010.}
+\cvpub{Eckert, S., J. Colwell, L. Esposito, and R. Jerousek (2020). ``Sizes of Particles, Clumps, and Holes in Density Waves in the Cassini Division in Saturn's Rings from Cassini UVIS Stellar Occultation Statistics.'' AAS/Division for Planetary Sciences Meeting Abstracts 52(6), 513--02.}
+\cvpub{Esposito, L., Miodrag Sremcevic, J. Colwell, Stephanie Eckert, and R. Jerousek (2020a). ``Statistics of Saturn Ring Occultations.'' AAS/Division for Planetary Sciences Meeting Abstracts 52.}
+\cvpub{Jerousek, R., J. Colwell, M. Lewis, L. Benyamine, C. Singleton, K. Aye, and M. Tiscareno (October 2020). ``Mesoscale structures in Saturn's rings from UVIS autocorrelations.'' AAS/Division for Planetary Sciences Meeting Abstracts 52, 513.04.}
+\cvpub{Jerousek, Richard, Lamia Benyamine, Mark Lewis, Joshua E. Colwell, Matthew S. Tiscareno, and Klaus-Michael Aye (2020). ``Temporally and azimuthally averaged mesoscale structures in Saturn's rings from Cassini UVIS occultations.'' AGU Fall Meeting Abstracts 2020, P015-0012.}
+\cvpub{Jerousek, Richard G., Joshua E. Colwell, Matthew M. Hedman, Richard G. French, Essam A. Marouf, Larry W. Esposito, and Philip D. Nicholson (2020). ``Saturn's C ring and Cassini division: Particle sizes from Cassini UVIS, VIMS, and RSS occultations.'' \textit{Icarus} 344, 113565.}
+\cvpub{Jerousek, R. G., J. E. Colwell, M. M. Hedman, R. G. French, E. A. Marouf, L. W. Esposito, and P. D. Nicholson (2019). ``Particle Sizes and Sorting in Saturn's C Ring and Cassini Division from Cassini UVIS, VIMS, and RSS Observations.'' 50th Annual Lunar and Planetary Science Conference 2132, 2707.}
+\cvpub{Jerousek, Richard, Joshua E. Colwell, Matthew M. Hedman, Richard G. French, Essam A. Marouf, Larry W. Esposito, and Philip D. Nicholson (2019). ``Particle sizes in Saturn's rings from Cassini UVIS, VIMS, and RSS Occultations'' (invited). AGU Fall Meeting Abstracts 2019, P21B-02; ``Mesoscale Structures in Saturn's Rings from Cassini UVIS Stellar Occultation Data.'' AGU Fall Meeting Abstracts 2019, P23C-3505.}
+\cvpub{Aye, Klaus-Michael, Larry W. Esposito, Joshua E. Colwell, Richard Gregory Jerousek, and Glen R. Stewart (2018). ``Texture of Saturn's C Ring Plateaus as seen by Cassini ISS.'' AGU Fall Meeting Abstracts 2018, P43B-07.}
+\cvpub{Colwell, Joshua E., Daniel N. Sega, Richard Gregory Jerousek, James H. Cooney, and Larry W. Esposito (2017). ``Evidence for Break-Up of Clumps in Dynamically Stirred Regions of Saturn's Rings.'' AGU Fall Meeting Abstracts 2017, P34A-03.}
+\cvpub{Jerousek, Richard Gregory, Josh Colwell, Matthew M. Hedman, Richard G. French, Essam A. Marouf, Larry Esposito, and Philip D. Nicholson (2017). ``The Particle Size Distribution in Saturn's C Ring from UVIS and VIMS Stellar Occultations and RSS Radio Occultations.'' AAS/Division for Planetary Sciences Meeting Abstracts 49, 104--09.}
+\cvpub{Jerousek, Richard Gregory, Joshua E. Colwell, Matthew M. Hedman, Essam A. Marouf, Richard G. French, Larry W. Esposito, and Philip D. Nicholson (2017). ``The particle size distribution in Saturn's Main Rings from VIMS and UVIS stellar occultations and RSS radio occultations.'' AGU Fall Meeting Abstracts 2017, P23B-2718.}
+\cvpub{Colwell, Joshua E., Richard Gregory Jerousek, Tracy M. Becker, Stephanie Eckert, James H. Cooney, and Larry W. Esposito (2016). ``Particle Size Variations in Saturn's Rings.'' AGU Fall Meeting Abstracts, P33E-02.}
+\cvpub{Jerousek, Richard G., Joshua E. Colwell, Larry W. Esposito, Philip D. Nicholson, and Matthew M. Hedman (2016). ``Small particles and self-gravity wakes in Saturn's rings from UVIS and VIMS stellar occultations.'' \textit{Icarus} 279, 36--50.}
+\cvpub{Jerousek, Richard Gregory, Josh E. Colwell, Matthew M. Hedman, Essam A. Marouf, Larry W. Esposito, Philip D. Nicholson, and Richard G. French (2016). ``Sub-cm Particles in Saturn's Rings from VIMS, UVIS, and RSS occultations.'' AAS/Division for Planetary Sciences Meeting Abstracts 48, 107--08.}
+\cvpub{Jerousek, Richard Gregory, Joshua E. Colwell, Larry W. Esposito, and Philip D. Nicholson (2015). ``Particle Sizes and Self Gravity Wakes in Saturn's A Ring'' (invited). AGU Fall Meeting Abstracts 2015, P43E-04.}
+\cvpub{Colwell, Joshua E., Richard Gregory Jerousek, and Larry W. Esposito (2014). ``Clumping in the Cassini Division and C Ring: Constraints from Stellar Occultations.'' AGU Fall Meeting Abstracts 2014, P11B-3761.}
+\cvpub{Jerousek, Richard Gregory, Joshua E. Colwell, Philip D. Nicholson, Matthew M. Hedman, Larry W. Esposito, and Rebecca A. Harbison (2014). ``Particle Size Distribution in Saturn's C Ring and Cassini Division from VIMS and UVIS Stellar Occultations.'' AGU Fall Meeting Abstracts 2014, P11B-3756.}
+\cvpub{Colwell, Joshua E., R. G. Jerousek, P. D. Nicholson, M. M. Hedman, L. W. Esposito, R. Harbison, and R. A. West (2013). ``Small Particle Population in Saturn's A Ring from Self-Gravity Wake Observations.'' AAS/Division for Planetary Sciences Meeting Abstracts 45, 210--06.}
+\cvpub{Colwell, Joshua E., R. G. Jerousek, and L. W. Esposito (2010). ``Sharp Edges in Saturn's Rings: Radial Structure and Longitudinal Variability.'' AAS/Division for Planetary Sciences Meeting Abstracts 42, 50--01.}
+\cvpub{Colwell, Joshua E., L. W. Esposito, D. Pettis, M. Sremcevic, R. G. Jerousek, and E. T. Bradley (2009). ``Cassini UVIS Ring Occultations: Standard PDS Data Products and Examples of Small-Scale Structures.'' AAS/Division for Planetary Sciences Meeting Abstracts 41, 18--09.}
+\cvpub{Colwell, J. E., L. W. Esposito, J. H. Cooney, R. G. Jerousek, J. J. Lissauer, G. R. Stewart, and M. Sremcevic (2008). ``Mass and Thickness of the Cassini Division in Saturn's Rings.'' AGU Spring Meeting Abstracts 2008, P31A-03.}
+\cvpub{Colwell, J. E., L. W. Esposito, J. J. Lissauer, R. G. Jerousek, and M. Sremcevic (2008). ``Three dimensional Structure of Saturn's Rings from Cassini UVIS Stellar Occultations.'' European Planetary Science Congress 2008, 759.}
+\cvpub{Colwell, Joshua E., R. G. Jerousek, and L. W. Esposito (2008). ``The Structure of Sharp Edges in Saturn's Rings.'' AAS/Division for Planetary Sciences Meeting Abstracts 40, 29-06.}
+\end{cvpubs}
+
+\cvsection{Professional Development}
+\cvsubsection{Professional Development Presentations}
+\cvitem{Principles of Assessment and Four Important Practices}{Co-led with Roslyn Miller, Ph.D.; Faculty Seminars in Online Teaching, University of Central Florida}{March 2025}
+\cvsubsection{Scholarship in Teaching and Learning}
+\cvrow{Faculty Seminars on Online Teaching}{2025}\par
+\cvrow{Digital Learning Day}{2023}\par
+\cvrow{Interactive Distributed Learning for Technology-Mediated Course Delivery (IDL 6543)}{2020}\par
+\cvrow{Developing Effective Surveys (SOTL2272)}{2020}\par
+\cvrow{Understanding Professional Commitment (PRFC2264)}{2019}\par
+\cvrow{Action Research Design and Data Collection (SOTL2274)}{2019}\par
+\cvrow{Scholarship of Teaching \& Learning (SOTL2171)}{2019}\par
+\cvrow{Write to Learn (LCTS2226)}{2019}\par
+\cvrow{Student Lifemap (LFMP2141)}{2019}\par
+\cvrow{Assessment as a Tool for Learning (ASSMT2211)}{2019}\par
+\cvrow{Asking the Right Questions (LCTS2223)}{2018}\par
+\cvrow{Inclusion and Diversity (IND215)}{2018}\par
+\cvrow{Case-based Teaching (LCTS2222)}{2018}\par
+\cvrow{Cooperative Learning in the College Classroom (LCTS2111)}{2018}
+
+\cvsection{Service}
+\cvsubsection{Service to Profession}
+\cvitem{Session Convener and Session Chair: Planetary Ring, Meteoroid, and Dust Populations and Effects}{American Geophysical Union (AGU) Fall Meetings}{2021--2025}
+\cvitem{Referee: Icarus, Astronomy \& Astrophysics, Philosophical Transactions A, Journal of Geophysical Research}{}{2020--2025}
+\cvsubsection{Service to Department and College}
+\cvrow{College of Science -- Undergraduate Curriculum and Standards}{2025--}\par
+\cvrow{PHY 2048/2049 Physics I \& II with Calculus Coordinator}{2022--}\par
+\cvrow{Robinson Observatory Committee (Chair)}{2022--}\par
+\cvrow{AST 2002 Alignment Committee}{2024--}\par
+\cvrow{Website and Social Media Committee (Chair)}{2020--2025}
+\end{document}

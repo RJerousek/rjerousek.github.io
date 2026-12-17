@@ -1,0 +1,65 @@
+name: Sync CV publications from ORCID
+
+on:
+  schedule:
+    - cron: "23 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: orcid-cv-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-cv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install TeX and fallback fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-ebgaramond fonts-liberation2 texlive-xetex texlive-latex-extra
+
+      - name: Sync public ORCID works
+        run: ruby scripts/sync_orcid_publications.rb
+
+      - name: Detect CV changes
+        id: changes
+        run: |
+          if git diff --quiet -- assets/files/RJerousekCV_4_21_2026.tex; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the updated PDF
+        if: steps.changes.outputs.changed == 'true'
+        run: make cv
+
+      - name: Open or update the CV review pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C automation/orcid-cv-sync
+          git add assets/files/RJerousekCV_4_21_2026.tex assets/files/RJerousekCV_4_21_2026.pdf
+          if git diff --cached --quiet; then
+            echo "The CV is already up to date."
+            exit 0
+          fi
+          git commit -m "Sync CV publications from ORCID"
+          git push --force origin automation/orcid-cv-sync
+          if gh pr view automation/orcid-cv-sync >/dev/null 2>&1; then
+            gh pr edit automation/orcid-cv-sync --title "Update CV publications from ORCID" --body "ORCID has new public publication records. This pull request includes the TeX source and rebuilt PDF; review and merge it to publish the CV."
+          else
+            gh pr create --base main --head automation/orcid-cv-sync --title "Update CV publications from ORCID" --body "ORCID has new public publication records. This pull request includes the TeX source and rebuilt PDF; review and merge it to publish the CV."
+          fi
