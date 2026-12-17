@@ -143,6 +143,13 @@ def existing_grant_titles(source)
           .map { |title| normalized_title(title) }.to_set
 end
 
+def existing_service_text(source)
+  stripped = source.gsub(marker_pattern("services"), "")
+  section = stripped.split("\\cvsection{Service}", 2)[1]
+  section = section&.split("\\cvsection{", 2)&.first.to_s
+  normalized_title(section)
+end
+
 def existing_manual_dois(source)
   stripped = source.gsub(marker_pattern("refereed"), "")
                    .gsub(marker_pattern("proceedings"), "")
@@ -165,6 +172,14 @@ def select_funding_summaries
   groups = fetch_json("/fundings")["group"] || []
   groups.filter_map do |group|
     versions = group["funding-summary"] || []
+    versions.max_by { |item| item.fetch("display-index", "0").to_i }
+  end
+end
+
+def select_service_summaries
+  groups = fetch_json("/services")["group"] || []
+  groups.filter_map do |group|
+    versions = group["service-summary"] || []
     versions.max_by { |item| item.fetch("display-index", "0").to_i }
   end
 end
@@ -278,17 +293,68 @@ def generated_grants(summaries, known_titles)
          .map { |entry| entry[:tex] }
 end
 
+def service_title(service)
+  field_value(service, "role-title", "value") || "Professional service"
+end
+
+def service_date_range(service, summary)
+  start_year = funding_year(service, "start-date") || funding_year(summary, "start-date")
+  end_year = funding_year(service, "end-date") || funding_year(summary, "end-date")
+  return "#{start_year}--#{end_year}" if start_year && end_year
+  return "#{start_year}--" if start_year
+  return end_year.to_s if end_year
+
+  ""
+end
+
+def generated_services(summaries, known_text)
+  entries = summaries.filter_map do |summary|
+    put_code = summary["put-code"]
+    service = begin
+      fetch_json("/service/#{put_code}")
+    rescue StandardError => error
+      warn "Could not read ORCID service item #{put_code}: #{error.message}; using summary data"
+      summary
+    end
+    role = service_title(service)
+    organization = field_value(service, "organization", "name") ||
+                   field_value(summary, "organization", "name")
+    combined = [role, organization].compact.join(" ")
+    next if normalized_title(combined).empty? || known_text.include?(normalized_title(combined))
+    next if normalized_title(role).length >= 12 && known_text.include?(normalized_title(role))
+
+    details = []
+    details << tex_escape(organization) if organization && !organization.empty?
+    department = field_value(service, "department-name")
+    details << tex_escape(department) if department && !department.empty?
+    url = field_value(service, "url", "value")
+    details << "\\href{#{tex_escape(url)}}{link}" if url && !url.empty?
+    year = funding_year(service, "start-date") || funding_year(summary, "start-date")
+    {
+      year: year.to_s.to_i,
+      role: role,
+      tex: "\\cvitem{#{tex_escape(role)}}{#{details.join(" \\\\hfill ")}}{#{tex_escape(service_date_range(service, summary))}}"
+    }
+  end
+
+  entries.sort_by { |entry| [-entry[:year], entry[:role].downcase] }
+         .map { |entry| entry[:tex] }
+end
+
 source = TEX_PATH.read(encoding: "UTF-8")
 manual_titles = existing_manual_titles(source)
 manual_dois = existing_manual_dois(source)
 summaries = select_summaries
 grant_summaries = select_funding_summaries
+service_summaries = select_service_summaries
 manual_grant_titles = existing_grant_titles(source)
+manual_services = existing_service_text(source)
 
 updated = {
   "refereed" => generated_entries(summaries, "refereed", manual_titles, manual_dois),
   "proceedings" => generated_entries(summaries, "proceedings", manual_titles, manual_dois),
-  "grants" => generated_grants(grant_summaries, manual_grant_titles)
+  "grants" => generated_grants(grant_summaries, manual_grant_titles),
+  "services" => generated_services(service_summaries, manual_services)
 }
 
 updated_source = source.dup
@@ -307,8 +373,8 @@ end
 
 if updated_source != source
   TEX_PATH.write(updated_source, encoding: "UTF-8")
-  puts "Updated ORCID publication blocks in #{TEX_PATH.relative_path_from(ROOT)}"
+  puts "Updated ORCID CV blocks in #{TEX_PATH.relative_path_from(ROOT)}"
 else
-  puts "ORCID publication blocks are already current"
+  puts "ORCID CV blocks are already current"
 end
-puts "New public ORCID entries added: #{updated.fetch("refereed").length} journal articles, #{updated.fetch("proceedings").length} conference works, #{updated.fetch("grants").length} grants"
+puts "New public ORCID entries added: #{updated.fetch("refereed").length} journal articles, #{updated.fetch("proceedings").length} conference works, #{updated.fetch("grants").length} grants, #{updated.fetch("services").length} professional service activities"

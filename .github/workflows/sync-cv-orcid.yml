@@ -1,4 +1,4 @@
-name: Sync CV publications and grants from ORCID
+name: Sync CV from ORCID
 
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y fonts-ebgaramond fonts-liberation2 texlive-xetex texlive-latex-extra
 
-      - name: Sync public ORCID works and funding
+      - name: Sync public ORCID works, funding, and service
         run: ruby scripts/sync_orcid_publications.rb
 
       - name: Detect CV changes
@@ -59,7 +59,7 @@ jobs:
           git commit -m "Sync CV from ORCID"
           git push --force origin automation/orcid-cv-sync
           if gh pr view automation/orcid-cv-sync >/dev/null 2>&1; then
-            gh pr edit automation/orcid-cv-sync --title "Update CV from ORCID" --body "ORCID has new public publication or funding records. This pull request includes the TeX source and rebuilt PDF; review and merge it to publish the CV."
+            gh pr edit automation/orcid-cv-sync --title "Update CV from ORCID" --body "ORCID has new public publication, funding, or professional service records. This pull request includes the TeX source and rebuilt PDF; review and merge it to publish the CV."
           else
-            gh pr create --base main --head automation/orcid-cv-sync --title "Update CV from ORCID" --body "ORCID has new public publication or funding records. This pull request includes the TeX source and rebuilt PDF; review and merge it to publish the CV."
+            gh pr create --base main --head automation/orcid-cv-sync --title "Update CV from ORCID" --body "ORCID has new public publication, funding, or professional service records. This pull request includes the TeX source and rebuilt PDF; review and merge it to publish the CV."
           fi
