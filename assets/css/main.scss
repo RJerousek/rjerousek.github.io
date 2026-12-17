@@ -7,6 +7,12 @@
 @import "minimal-mistakes";
 
 
+/* Hide the theme's bottom footer bar. */
+#footer.page__footer {
+  display: none;
+}
+
+
 /* =========================================================
    FIXED SIDE PHOTOGRAPHS
    Keep the decorative images still while page content scrolls.
