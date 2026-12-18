@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penis Vortex • Simulators</title>
+<style>
+body{margin:0;background:#090721;color:white;font:16px system-ui}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+header,footer{position:fixed;left:0;right:0;padding:24px 5%;pointer-events:none;background:linear-gradient(#090721,transparent)}
+a{color:#87f6ed;pointer-events:auto}
+h1{font-size:clamp(32px,5vw,68px);letter-spacing:-.06em;margin:8px 0}
+footer{bottom:0;text-align:center;background:linear-gradient(transparent,#090721)}
+section{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:12px;background:#161333ef;border:1px solid #544d7a;border-radius:24px;pointer-events:auto}
+button{background:#ffc0db;border:none;border-radius:22px;padding:10px 18px;font:bold 15px system-ui;cursor:pointer;color:#281239}
+button+button{background:#95eee4}
+input{vertical-align:middle;accent-color:#ff9acb;width:100px}
+</style>
+<canvas aria-label="A spiral of colorful cartoon penises"></canvas>
+<header><a href="../">← Simulators</a><h1>Penis Vortex</h1>Drag to move the vortex.</header>
+<footer><section>
+<label>Speed <input id="speed" type="range" min="1" max="30" value="10"></label>
+<label>Count <input id="count" type="range" min="20" max="240" value="120"></label>
+<button id="pause">Pause</button><button id="reverse">Reverse</button>
+</section></footer>
+<script>
+const canvas = document.querySelector('canvas')
+const ctx = canvas.getContext('2d')
+const speed = document.querySelector('#speed')
+const count = document.querySelector('#count')
+const pause = document.querySelector('#pause')
+let x=.5, y=.5, time=0, last=0, direction=1
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function resize(){
+  const scale=Math.min(devicePixelRatio,2)
+  canvas.width=innerWidth*scale
+  canvas.height=innerHeight*scale
+  ctx.setTransform(scale,0,0,scale,0,0)
+}
+resize()
+window.onresize=resize
+function move(e){
+  x=e.clientX/innerWidth
+  y=e.clientY/innerHeight
+}
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId)
+  move(e)
+}
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)) move(e)}
+function update(){pause.textContent=paused?'Play':'Pause'}
+update()
+pause.onclick=()=>{paused=!paused;update()}
+document.querySelector('#reverse').onclick=()=>direction*=-1
+
+const stars=Array.from({length:350},()=>[Math.random(),Math.random(),Math.random()*1.8])
+const body=new Path2D('M-12 -2 Q-24 -15 -12 -17 Q-4 -18 -3 -10 L18 -10 L18 10 L-3 10 Q-4 18 -12 17 Q-24 15 -12 2 Z')
+const tip=new Path2D('M13 -11 C34 -16 34 16 13 11 Q9 0 13 -11 Z')
+function draw(timeStamp){
+  requestAnimationFrame(draw)
+  if(!paused) time+=Math.min(50,timeStamp-last)*.0001*speed.value*direction
+  last=timeStamp
+  const w=innerWidth,h=innerHeight,r=Math.hypot(w,h)*.53
+  ctx.save()
+  ctx.translate(w*x,h*y)
+  const glow=ctx.createRadialGradient(0,0,0,0,0,r)
+  glow.addColorStop(0,'#040117')
+  glow.addColorStop(.14,'#502475')
+  glow.addColorStop(.65,'#171037')
+  glow.addColorStop(1,'#090721')
+  ctx.fillStyle=glow
+  ctx.fillRect(-w*x,-h*y,w,h)
+  ctx.fillStyle='#ffffff80'
+  for(const [a,b,s] of stars) ctx.fillRect((a-x)*w,(b-y)*h,s,s)
+  // Each arm winds tighter toward the center. Recycle at the outer edge.
+  const n=Number(count.value)
+  for(let i=0;i<n;i++){
+    const u=((i/n-time*.065)%1+1)%1
+    const angle=i*Math.PI*.4+time*.56-4*Math.log(u+.12)+.18*Math.sin(i*73)
+    const radius=r*(.045+.955*u)
+    const size=(.24+1.65*u)*Math.min(1.4,r/660)
+    ctx.save()
+    ctx.rotate(angle)
+    ctx.translate(radius,0)
+    ctx.rotate(1.86+.3*Math.sin(i+time*2))
+    ctx.scale(size,size)
+    ctx.globalAlpha=Math.min(1,u*12,(1-u)*10)
+    ctx.lineWidth=2
+    ctx.strokeStyle='#260e39'
+    ctx.fillStyle=['#ffb7d8','#ffc491','#ac9aff','#67dfdc','#ff98b6'][i%5]
+    ctx.fill(body)
+    ctx.stroke(body)
+    ctx.fillStyle=['#ff608f','#ff8268','#8059ed','#30b4cc','#fa507e'][i%5]
+    ctx.fill(tip)
+    ctx.stroke(tip)
+    ctx.fillStyle='#ffffff99'
+    ctx.fillRect(-3,-7,11,2)
+    ctx.fillRect(16,-8,5,2)
+    ctx.restore()
+  }
+  ctx.restore()
+}
+requestAnimationFrame(draw)
+</script>
+</html>
