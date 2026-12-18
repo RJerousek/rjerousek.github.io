@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Long Monday • Workday simulator</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f3e9;color:#202e42;font:17px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1160px}
+a{color:#226358}
+h1{font:normal clamp(42px,7vw,78px)/1 Georgia;margin:30px 0 12px;letter-spacing:-.05em}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;margin:30px 0}
+svg{display:block;width:100%;border-radius:22px}
+aside{background:#fffdf7;border-radius:22px;padding:24px}
+label{display:block;font-weight:bold}
+output{float:right;color:#25675b;font-weight:500}
+input,progress{width:100%;accent-color:#267369;margin:12px 0 22px}
+button{font:inherit;border:none;color:white;background:#245c55;padding:12px 16px;border-radius:12px;cursor:pointer}
+button:disabled{opacity:.55}
+#reset{background:transparent;color:#245c55}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+progress{display:block;height:12px;margin:6px 0}
+#note{font:italic 23px/1.3 Georgia;margin:16px 0}
+small{display:block;color:#556170}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:10px}body{margin:20px auto}}
+</style>
+<a href="../">← Simulators</a>
+<h1>A Long Monday</h1>
+Maya arrives at work feeling sad and already behind. Shape her next eight hours, one hour at a time.
+<main>
+<section>
+<svg viewBox="0 0 600 345" role="img" aria-label="Maya sits at her laptop by an office window. Her expression changes with her mood.">
+<rect width="600" height="345" fill="#e6cbb4"/>
+<rect x="310" width="265" height="228" fill="#fff3da"/>
+<rect id="sky" x="320" width="245" height="216" fill="#96c8dd"/>
+<circle id="sun" cx="365" cy="75" r="30" fill="#fff3ad"/>
+<path fill="#7891ab" d="M320 216V153h65v-34h48v59h42v-38h44v-42h46v118"/>
+<path stroke="#fff3da" stroke-width="9" d="M442 0V218M320 92H565"/>
+<rect x="24" y="23" width="135" height="49" rx="12" fill="#223149"/>
+<text id="clock" x="91" y="55" fill="#fff5df" text-anchor="middle" font-family="monospace" font-size="23"></text>
+<rect x="79" y="164" width="183" height="150" rx="42" fill="#516183"/>
+<path fill="#372636" d="M131 208Q110 50 193 50Q284 31 282 195L267 236Z"/>
+<circle cx="151" cy="67" r="42" fill="#372636"/>
+<path fill="#297c74" d="M110 307Q115 184 204 190Q296 176 312 307"/>
+<path fill="#c77a55" d="M183 162V206Q210 239 233 203V160"/>
+<g id="head">
+<path fill="#e89b6d" d="M160 116Q208 110 225 73Q235 102 269 109V139Q268 194 222 194Q172 190 166 151Q142 147 148 128Q151 122 160 125"/>
+<path id="brows" fill="none" stroke="#372636" stroke-width="4" stroke-linecap="round"/>
+<g fill="#322437"><ellipse cx="197" cy="135" rx="4" ry="6"/><ellipse cx="248" cy="135" rx="4" ry="6"/></g>
+<path id="mouth" stroke="#782f39" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="156" cy="149" r="6" fill="#ffdc76"/>
+</g>
+<path d="M0 298H600V345H0Z" fill="#ad634a"/>
+<path d="M146 248Q141 302 242 288" stroke="#39968b" stroke-width="40" fill="none" stroke-linecap="round"/>
+<ellipse cx="262" cy="291" rx="32" ry="12" fill="#e89b6d"/>
+<path d="M242 299H335L308 195H492L465 309H242Z" fill="#303850"/>
+<circle cx="401" cy="250" r="13" fill="#ffd889"/>
+<path d="M51 264Q10 256 28 282H51" stroke="#ffd889" stroke-width="9" fill="none"/>
+<rect x="40" y="249" width="53" height="57" rx="10" fill="#ffd889"/>
+<rect id="stack" x="498" width="87" fill="#fff4d9" stroke="#815e5c"/>
+</svg>
+<div aria-live="polite">
+<div class="stats">
+<label>Mood <output id="moodValue"></output><progress id="mood" max="100"></progress></label>
+<label>Energy <output id="energyValue"></output><progress id="energy" max="100"></progress></label>
+</div>
+<p id="note"></p>
+<div id="summary"></div>
+</div>
+</section>
+<aside>
+<label>Workload <output id="loadValue"></output><input id="load" type="range" min="0" max="10" value="6"></label>
+<label>Break time <output id="restValue"></output><input id="rest" type="range" min="0" max="30" step="5" value="10"></label>
+<label>Coworker support <output id="helpValue"></output><input id="help" type="range" min="0" max="3" value="1"></label>
+<button id="next">Next hour →</button>
+<button id="reset">Restart</button>
+<p><small>Each hour, coworkers take up to three tasks. Breaks restore energy but leave less time for work. A growing backlog weighs on Maya’s mood.</small></p>
+</aside>
+</main>
+<small>This fictional model uses illustrative scores. Real people respond differently to workplace stress.</small>
+<script>
+const el = id => document.getElementById(id)
+const clamp = value => Math.max(0,Math.min(100,Math.round(value)))
+let hour, mood, energy, pending, done, shared
+function settings(){
+  el('loadValue').textContent = el('load').value+' tasks/hr'
+  el('restValue').textContent = el('rest').value+' min/hr'
+  el('helpValue').textContent = ['None','1 task/hr','2 tasks/hr','3 tasks/hr'][el('help').value]
+}
+function render(){
+  const end = hour===8
+  el('clock').textContent = ((hour+8)%12+1)+':00 '+(hour<3?'AM':'PM')
+  el('sun').setAttribute('cx',355+hour*22)
+  el('sun').setAttribute('cy',44+4*(hour-4)**2)
+  el('sky').setAttribute('fill',hour>=6?'#f5ad8e':'#96c8dd')
+  const height = Math.min(115,pending*5)
+  el('stack').setAttribute('height',height)
+  el('stack').setAttribute('y',305-height)
+  el('head').setAttribute('transform','rotate('+Math.max(0,10-mood/5)+' 210 150)')
+  el('mouth').setAttribute('d','M209 168 Q223 '+(145+mood*.5)+' 237 168')
+  el('brows').setAttribute('d',mood<45?'M185 124l18 -8M241 116l16 8':'M185 119h18M241 119h16')
+  for(const [id,value] of Object.entries({mood,energy})){
+    el(id).value=value
+    el(id+'Value').textContent=value+'/100'
+  }
+  el('note').textContent = energy<20?'“I’m running on empty.”':mood<40?'“It’s hard to get going today.”':mood<65?'“I’m finding my rhythm.”':'“I feel like myself again.”'
+  el('summary').textContent=(end?'Shift over. ':'')+done+' completed by Maya · '+shared+' by coworkers · '+pending+' pending'
+  el('next').disabled=end
+  el('next').textContent=end?'Shift over':'Next hour →'
+  document.querySelectorAll('input').forEach(input=>input.disabled=end)
+}
+el('next').onclick=()=>{
+  const rest=Number(el('rest').value)
+  pending+=Number(el('load').value)
+  const help=Math.min(pending,Number(el('help').value))
+  shared+=help
+  pending-=help
+  const work=Math.min(pending,Math.round((3+energy/25)*(1-rest/60)))
+  pending-=work
+  done+=work
+  energy=clamp(energy+rest*.8-work*2.5)
+  mood=clamp(mood+rest*.35+help*2+energy/20-5-Math.min(12,pending*.9))
+  hour++
+  render()
+}
+function restart(){
+  hour=done=shared=0
+  mood=28
+  energy=60
+  pending=4
+  document.querySelectorAll('input').forEach(input=>input.value=input.defaultValue)
+  settings()
+  render()
+}
+document.oninput=settings
+el('reset').onclick=restart
+restart()
+</script>
+</html>
