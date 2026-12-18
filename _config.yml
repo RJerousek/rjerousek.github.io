@@ -9,10 +9,9 @@ remote_theme: "mmistakes/minimal-mistakes"
 include:
   - _pages
 
-# Keep these simulators in source control but out of the published site.
+# Keep this simulator in source control but out of the published site.
 exclude:
   - simulator/feline-centipede
-  - simulator/penis-vortex
 
 plugins:
   - jekyll-remote-theme
